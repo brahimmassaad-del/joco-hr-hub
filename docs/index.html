@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JOCO HR Hub</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        joco: {
+          50:'#f0faf4',100:'#dcf5e6',200:'#bbe9ce',300:'#88d6ac',
+          400:'#50bc83',500:'#2d9e62',600:'#1e7f4d',700:'#1a6640',
+          800:'#185236',900:'#14432d',
+        },
+      },
+      fontFamily: { sans: ['Inter','system-ui','sans-serif'] },
+    }
+  }
+}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style type="text/tailwindcss">
+  body { font-family:'Inter',system-ui,sans-serif; }
+  #sidebar { width:256px; transition:width 220ms cubic-bezier(0.4,0,0.2,1); }
+  #sidebar.collapsed { width:72px; }
+  #sidebar.collapsed .nav-text { display:none !important; }
+  #sidebar.collapsed .sidebar-link { justify-content:center !important; padding-left:0 !important; padding-right:0 !important; }
+  #sidebar-toggle { transition:transform 220ms cubic-bezier(0.4,0,0.2,1); }
+  #sidebar.collapsed #sidebar-toggle { transform:rotate(180deg); }
+  @media (max-width:1023px) {
+    #sidebar { position:fixed !important; top:0; left:0; height:100% !important; z-index:50; width:256px !important; transform:translateX(-100%); transition:transform 220ms cubic-bezier(0.4,0,0.2,1) !important; }
+    #sidebar.mobile-open { transform:translateX(0) !important; }
+    #sidebar .nav-text { display:block !important; }
+    #sidebar.collapsed .sidebar-link { justify-content:flex-start !important; padding-left:10px !important; padding-right:10px !important; }
+  }
+  .sidebar-link {
+    @apply flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg text-[13.5px] font-medium
+           text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors duration-100 w-full;
+  }
+  .sidebar-link.active { @apply bg-orange-50 text-orange-700 font-semibold; }
+  .btn-primary { @apply inline-flex items-center gap-2 px-4 py-2 bg-orange-500 text-white text-sm font-medium rounded-lg hover:bg-orange-600 transition-colors; }
+  .btn-secondary { @apply inline-flex items-center gap-2 px-4 py-2 bg-white text-slate-700 text-sm font-medium rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors; }
+  .card { @apply bg-white rounded-xl border border-slate-200 shadow-sm; }
+  .input { @apply block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-orange-400 focus:ring-1 focus:ring-orange-400 outline-none; }
+  .label { @apply block text-sm font-medium text-slate-700 mb-1; }
+  ::-webkit-scrollbar { width:5px; height:5px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:10px; }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+<!-- ═══ LOGIN ═══ -->
+<div id="screen-login" class="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center p-4">
+  <div class="w-full max-w-sm">
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-14 h-14 bg-orange-500 rounded-2xl mb-4 shadow-lg">
+        <svg class="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+      </div>
+      <h1 class="text-2xl font-bold text-white">JOCO HR Hub</h1>
+      <p class="text-slate-400 text-sm mt-1">People Operations Platform</p>
+    </div>
+    <div class="bg-white rounded-2xl p-6 shadow-2xl">
+      <h2 class="text-lg font-semibold text-slate-900 mb-1">Sign in</h2>
+      <p class="text-sm text-slate-500 mb-6">Access your HR portal</p>
+      <div class="space-y-4">
+        <div>
+          <label class="label">Email address</label>
+          <input type="email" class="input" value="hr.admin@joco.com">
+        </div>
+        <div>
+          <label class="label">Password</label>
+          <input type="password" class="input" value="password">
+        </div>
+        <button onclick="doLogin('hr')" class="w-full btn-primary justify-center py-2.5 text-sm font-semibold">Sign in</button>
+      </div>
+      <div class="mt-5 pt-5 border-t border-slate-100">
+        <p class="text-xs text-slate-400 text-center mb-3">Or explore as:</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="doLogin('hr')" class="text-xs px-3 py-2 rounded-lg bg-orange-50 text-orange-700 font-medium hover:bg-orange-100 transition-colors">HR Admin</button>
+          <button onclick="doLogin('employee')" class="text-xs px-3 py-2 rounded-lg bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 transition-colors">Employee</button>
+        </div>
+      </div>
+    </div>
+    <p class="text-center text-slate-500 text-xs mt-6">JOCO HR Hub &mdash; Interactive Demo</p>
+  </div>
+</div>
+
+<!-- ═══ APP SHELL ═══ -->
+<div id="screen-app" class="hidden h-screen overflow-hidden" style="display:none">
+
+  <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-black/30 z-40 lg:hidden" onclick="closeMobileSidebar()"></div>
+
+  <div class="flex h-full">
+  <!-- ── Sidebar ── -->
+  <aside id="sidebar" class="flex-shrink-0 bg-white border-r border-slate-200 flex flex-col overflow-hidden">
+    <div class="flex items-center justify-between px-3 h-14 border-b border-slate-100 flex-shrink-0">
+      <button onclick="navigate('overview')" class="flex items-center gap-2.5 overflow-hidden min-w-0 flex-1 rounded-lg hover:opacity-80 transition-opacity">
+        <div class="w-9 h-9 bg-orange-500 rounded-xl flex items-center justify-center flex-shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </div>
+        <div class="nav-text min-w-0">
+          <div class="text-[13.5px] font-bold text-slate-900 leading-tight truncate">JOCO HR Hub</div>
+          <div class="text-[11px] text-slate-400 leading-tight truncate">People Operations</div>
+        </div>
+      </button>
+      <button id="sidebar-toggle" onclick="toggleSidebar()" class="hidden lg:flex w-6 h-6 items-center justify-center rounded-md hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors flex-shrink-0 ml-1">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+    </div>
+
+    <nav class="flex-1 px-2.5 py-3 space-y-0.5 overflow-y-auto">
+      <p class="nav-text px-2 text-[10.5px] font-semibold text-slate-400 uppercase tracking-wider pb-1 mb-0.5">Main</p>
+      <button onclick="navigate('overview')" data-nav="overview" class="sidebar-link active">
+        <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 7h18M3 12h18M3 17h18"/></svg>
+        <span class="nav-text">Overview</span>
+      </button>
+      <button onclick="navigate('my-requests')" data-nav="my-requests" class="sidebar-link">
+        <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span class="nav-text">My Requests</span>
+      </button>
+      <div id="nav-tickets" class="hidden">
+        <button onclick="navigate('tickets')" data-nav="tickets" class="sidebar-link">
+          <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+          <span class="nav-text">Ticket Management</span>
+        </button>
+      </div>
+      <div class="my-2.5 h-px bg-slate-100 mx-1"></div>
+      <p class="nav-text px-2 text-[10.5px] font-semibold text-slate-400 uppercase tracking-wider pb-1 mb-0.5">People</p>
+      <button onclick="navigate('employees')" data-nav="employees" class="sidebar-link">
+        <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="nav-text">Employee Directory</span>
+      </button>
+      <button onclick="navigate('onboarding')" data-nav="onboarding" class="sidebar-link">
+        <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+        <span class="nav-text">Onboarding</span>
+      </button>
+      <button onclick="navigate('offboarding')" data-nav="offboarding" class="sidebar-link">
+        <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        <span class="nav-text">Offboarding</span>
+      </button>
+      <div class="my-2.5 h-px bg-slate-100 mx-1"></div>
+      <p class="nav-text px-2 text-[10.5px] font-semibold text-slate-400 uppercase tracking-wider pb-1 mb-0.5">Workflow</p>
+      <button onclick="navigate('approvals')" data-nav="approvals" class="sidebar-link">
+        <span class="relative flex-shrink-0">
+          <svg class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span class="absolute -top-1 -right-1 w-[7px] h-[7px] bg-red-500 rounded-full ring-1 ring-white"></span>
+        </span>
+        <span class="nav-text flex-1">Approvals</span>
+        <span class="nav-text ml-auto text-[11px] bg-red-500 text-white rounded-full px-1.5 py-0.5 font-semibold leading-none">3</span>
+      </button>
+      <button onclick="navigate('knowledge')" data-nav="knowledge" class="sidebar-link">
+        <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span class="nav-text">Knowledge Base</span>
+      </button>
+      <div id="nav-reports" class="hidden">
+        <button onclick="navigate('reports')" data-nav="reports" class="sidebar-link">
+          <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span class="nav-text">Reports</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="p-2.5 border-t border-slate-100 flex-shrink-0">
+      <div class="flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer">
+        <div id="user-avatar" class="w-7 h-7 bg-joco-100 rounded-full flex items-center justify-center text-joco-700 text-xs font-bold flex-shrink-0">SC</div>
+        <div class="nav-text flex-1 min-w-0">
+          <div id="user-name" class="text-[13px] font-semibold text-slate-900 truncate leading-tight">Sarah Chen</div>
+          <div id="user-role" class="text-[11px] text-slate-400 capitalize truncate leading-tight">HR Admin</div>
+        </div>
+        <svg class="nav-text w-3.5 h-3.5 text-slate-300 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="flex-1 flex flex-col overflow-hidden min-w-0">
+    <header class="bg-white border-b border-slate-200 h-14 flex items-center flex-shrink-0 px-5 gap-3">
+      <button onclick="toggleMobileSidebar()" class="lg:hidden w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 transition-colors flex-shrink-0">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="flex-1 min-w-0">
+        <h1 id="page-title" class="text-sm font-semibold text-slate-900">Overview</h1>
+      </div>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <div class="relative" id="notif-container">
+          <button onclick="toggleNotifications()" class="relative w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors">
+            <svg class="w-5 h-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            <span class="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center font-semibold">4</span>
+          </button>
+          <div id="notif-dropdown" class="hidden absolute right-0 top-11 w-80 bg-white rounded-xl border border-slate-200 shadow-lg z-50">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+              <span class="text-sm font-semibold text-slate-900">Notifications</span>
+              <button class="text-xs text-orange-500 hover:text-orange-600 font-medium">Mark all read</button>
+            </div>
+            <div class="max-h-80 overflow-y-auto divide-y divide-slate-50">
+              <div class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 bg-blue-50/40">
+                <div class="w-2 h-2 rounded-full mt-1.5 flex-shrink-0 bg-blue-500"></div>
+                <div class="flex-1"><p class="text-sm text-slate-700">New ticket: Equipment request from Maria Garcia</p><p class="text-xs text-slate-400 mt-0.5">5m ago</p></div>
+              </div>
+              <div class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 bg-blue-50/40">
+                <div class="w-2 h-2 rounded-full mt-1.5 flex-shrink-0 bg-blue-500"></div>
+                <div class="flex-1"><p class="text-sm text-slate-700">Leave request pending approval — James Wilson</p><p class="text-xs text-slate-400 mt-0.5">1h ago</p></div>
+              </div>
+              <div class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 bg-blue-50/40">
+                <div class="w-2 h-2 rounded-full mt-1.5 flex-shrink-0 bg-blue-500"></div>
+                <div class="flex-1"><p class="text-sm text-slate-700">Onboarding milestone completed: Priya Patel</p><p class="text-xs text-slate-400 mt-0.5">3h ago</p></div>
+              </div>
+              <div class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50">
+                <div class="w-2 h-2 rounded-full mt-1.5 flex-shrink-0 invisible"></div>
+                <div class="flex-1"><p class="text-sm text-slate-700">Benefits enrollment deadline reminder</p><p class="text-xs text-slate-400 mt-0.5">1d ago</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button onclick="showNewRequest()" class="btn-primary text-xs py-1.5 px-3">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+          <span class="hidden sm:inline">New Request</span>
+        </button>
+        <button onclick="doLogout()" class="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors text-slate-400 hover:text-slate-600" title="Sign out">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        </button>
+      </div>
+    </header>
+    <main class="flex-1 overflow-y-auto" id="main-content"></main>
+  </div>
+  </div>
+</div>
+
+<!-- New Request Modal -->
+<div id="modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+      <h2 class="text-base font-semibold text-slate-900">New HR Request</h2>
+      <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    </div>
+    <div class="px-6 py-5 space-y-4">
+      <div>
+        <label class="label">Request Type</label>
+        <select class="block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-orange-400 focus:ring-1 focus:ring-orange-400 outline-none bg-white">
+          <option>Leave Request</option><option>Equipment Request</option><option>Benefits Inquiry</option>
+          <option>Payroll Issue</option><option>Access Request</option><option>Training Request</option><option>Other</option>
+        </select>
+      </div>
+      <div><label class="label">Subject</label><input type="text" class="input" placeholder="Brief description of your request"></div>
+      <div>
+        <label class="label">Priority</label>
+        <select class="block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-orange-400 focus:ring-1 focus:ring-orange-400 outline-none bg-white">
+          <option>Low</option><option selected>Medium</option><option>High</option><option>Urgent</option>
+        </select>
+      </div>
+      <div><label class="label">Description</label><textarea rows="3" class="block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm placeholder-slate-400 focus:border-orange-400 focus:ring-1 focus:ring-orange-400 outline-none resize-none" placeholder="Provide details..."></textarea></div>
+    </div>
+    <div class="px-6 py-4 border-t border-slate-100 flex justify-end gap-3">
+      <button onclick="closeModal()" class="btn-secondary">Cancel</button>
+      <button onclick="submitReq()" class="btn-primary">Submit Request</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ───── DATA ─────
+var EMPLOYEES = [
+  {id:1,name:'Sarah Chen',      email:'s.chen@joco.com',    dept:'People Operations', title:'HR Manager',        status:'active',    joined:'2022-03-15'},
+  {id:2,name:'James Wilson',    email:'j.wilson@joco.com',  dept:'Engineering',       title:'Software Engineer', status:'active',    joined:'2023-01-10'},
+  {id:3,name:'Maria Garcia',    email:'m.garcia@joco.com',  dept:'Product',           title:'Product Designer',  status:'active',    joined:'2022-07-22'},
+  {id:4,name:'David Kim',       email:'d.kim@joco.com',     dept:'Finance',           title:'Finance Analyst',   status:'active',    joined:'2021-11-05'},
+  {id:5,name:'Emily Brown',     email:'e.brown@joco.com',   dept:'Marketing',         title:'Marketing Manager', status:'active',    joined:'2023-04-18'},
+  {id:6,name:'Michael Torres',  email:'m.torres@joco.com',  dept:'Engineering',       title:'Engineering Lead',  status:'active',    joined:'2020-08-30'},
+  {id:7,name:'Priya Patel',     email:'p.patel@joco.com',   dept:'Engineering',       title:'Data Scientist',    status:'onboarding',joined:'2026-12-01'},
+  {id:8,name:'Robert Johnson',  email:'r.johnson@joco.com', dept:'Sales',             title:'Sales Executive',   status:'active',    joined:'2022-05-14'},
+  {id:9,name:'Lisa Anderson',   email:'l.anderson@joco.com',dept:'Customer Success',  title:'CS Manager',        status:'active',    joined:'2021-09-07'},
+  {id:10,name:'Thomas Lee',     email:'t.lee@joco.com',     dept:'Engineering',       title:'DevOps Engineer',   status:'active',    joined:'2023-06-20'},
+];
+
+var TICKETS = [
+  {id:1, subject:'Annual leave request - January',       type:'Leave Request',  priority:'medium', status:'pending_approval', employee:'James Wilson',  created:'2h ago'},
+  {id:2, subject:'MacBook Pro replacement needed',        type:'Equipment',      priority:'high',   status:'open',             employee:'Maria Garcia',  created:'4h ago'},
+  {id:3, subject:'Benefits enrollment clarification',     type:'Benefits',       priority:'low',    status:'resolved',         employee:'David Kim',     created:'1d ago'},
+  {id:4, subject:'Payroll discrepancy - November',        type:'Payroll',        priority:'urgent', status:'in_progress',      employee:'Emily Brown',   created:'6h ago'},
+  {id:5, subject:'VPN access request',                    type:'Access Request', priority:'medium', status:'open',             employee:'Thomas Lee',    created:'3h ago'},
+  {id:6, subject:'Training: Advanced Python course',      type:'Training',       priority:'low',    status:'approved',         employee:'Robert Johnson',created:'2d ago'},
+  {id:7, subject:'Health insurance query',                type:'Benefits',       priority:'medium', status:'in_progress',      employee:'Lisa Anderson', created:'5h ago'},
+  {id:8, subject:'Remote work equipment setup',           type:'Equipment',      priority:'medium', status:'resolved',         employee:'Priya Patel',   created:'3d ago'},
+  {id:9, subject:'Sick leave documentation',              type:'Leave Request',  priority:'high',   status:'resolved',         employee:'Michael Torres',created:'4d ago'},
+  {id:10,subject:'Salary advance request',                type:'Payroll',        priority:'high',   status:'pending_approval', employee:'Sarah Chen',    created:'1h ago'},
+  {id:11,subject:'Team building budget approval',         type:'Other',          priority:'medium', status:'open',             employee:'Emily Brown',   created:'30m ago'},
+  {id:12,subject:'Office access card replacement',        type:'Access Request', priority:'low',    status:'resolved',         employee:'David Kim',     created:'5d ago'},
+  {id:13,subject:'Conference attendance request',         type:'Training',       priority:'medium', status:'open',             employee:'James Wilson',  created:'2h ago'},
+  {id:14,subject:'Ergonomic chair request',               type:'Equipment',      priority:'low',    status:'in_progress',      employee:'Lisa Anderson', created:'1d ago'},
+  {id:15,subject:'Parental leave planning',               type:'Leave Request',  priority:'high',   status:'in_progress',      employee:'Thomas Lee',    created:'8h ago'},
+];
+
+var APPROVALS = [
+  {id:1,subject:'Annual leave request - January', employee:'James Wilson', type:'Leave Request', submitted:'2h ago', priority:'medium'},
+  {id:2,subject:'Salary advance request',         employee:'Sarah Chen',   type:'Payroll',       submitted:'1h ago', priority:'high'},
+  {id:3,subject:'Team building budget approval',  employee:'Emily Brown',  type:'Other',         submitted:'30m ago',priority:'medium'},
+];
+
+var ONBOARDING = [
+  {id:1,name:'Priya Patel',  title:'Data Scientist', start:'Dec 1, 2026',  progress:65, manager:'Michael Torres', dept:'Engineering'},
+  {id:2,name:'Alex Rivera',  title:'UX Researcher',  start:'Dec 8, 2026',  progress:30, manager:'Maria Garcia',   dept:'Product'},
+  {id:3,name:'Jessica Wu',   title:'Sales Analyst',  start:'Dec 15, 2026', progress:10, manager:'Robert Johnson', dept:'Sales'},
+];
+
+var OFFBOARDING = [
+  {id:1,name:'Chris Martin',  title:'Backend Engineer',  last_day:'Dec 31, 2026', progress:40, manager:'Michael Torres', reason:'New opportunity'},
+  {id:2,name:'Amanda Foster', title:'Marketing Analyst', last_day:'Jan 15, 2027', progress:15, manager:'Emily Brown',    reason:'Relocation'},
+];
+
+var KNOWLEDGE = [
+  {id:1,title:'Employee Leave Policy 2026',   category:'HR Policies',    views:342, updated:'Nov 15, 2026'},
+  {id:2,title:'Benefits Enrollment Guide',    category:'Benefits',       views:218, updated:'Oct 30, 2026'},
+  {id:3,title:'Remote Work Guidelines',       category:'HR Policies',    views:187, updated:'Sep 12, 2026'},
+  {id:4,title:'Onboarding Checklist Template',category:'Onboarding',     views:156, updated:'Dec 1, 2026'},
+  {id:5,title:'Performance Review Process',   category:'HR Policies',    views:134, updated:'Nov 20, 2026'},
+  {id:6,title:'IT Equipment Request Process', category:'IT & Equipment', views:98,  updated:'Oct 5, 2026'},
+];
+
+// ───── AUTH ─────
+var currentUser = null;
+
+function doLogin(role) {
+  if (role === 'employee') {
+    currentUser = {name:'James Wilson', initials:'JW', role:'Employee', isHR:false};
+  } else {
+    currentUser = {name:'Sarah Chen', initials:'SC', role:'HR Admin', isHR:true};
+  }
+  document.getElementById('screen-login').style.display = 'none';
+  var app = document.getElementById('screen-app');
+  app.style.display = 'flex';
+  app.classList.remove('hidden');
+
+  document.getElementById('user-name').textContent = currentUser.name;
+  document.getElementById('user-role').textContent = currentUser.role;
+  document.getElementById('user-avatar').textContent = currentUser.initials;
+  document.getElementById('nav-tickets').style.display = currentUser.isHR ? '' : 'none';
+  document.getElementById('nav-reports').style.display = currentUser.isHR ? '' : 'none';
+  navigate('overview');
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('screen-login').style.display = '';
+  document.getElementById('screen-app').style.display = 'none';
+}
+
+// ───── NAV ─────
+var currentView = 'overview';
+
+function navigate(view) {
+  currentView = view;
+  document.querySelectorAll('[data-nav]').forEach(function(el) {
+    el.classList.remove('active');
+    if (el.dataset.nav === view) el.classList.add('active');
+  });
+  var titles = {overview:'Overview','my-requests':'My Requests',tickets:'Ticket Management',employees:'Employee Directory',approvals:'Approvals',onboarding:'Onboarding',offboarding:'Offboarding',knowledge:'Knowledge Base',reports:'Reports'};
+  document.getElementById('page-title').textContent = titles[view] || view;
+  var main = document.getElementById('main-content');
+  if (view === 'overview')     main.innerHTML = renderOverview();
+  else if (view === 'employees')    main.innerHTML = renderEmployees();
+  else if (view === 'tickets')      main.innerHTML = renderTickets();
+  else if (view === 'approvals')    main.innerHTML = renderApprovals();
+  else if (view === 'onboarding')   main.innerHTML = renderOnboarding();
+  else if (view === 'offboarding')  main.innerHTML = renderOffboarding();
+  else if (view === 'knowledge')    main.innerHTML = renderKnowledge();
+  else if (view === 'my-requests')  main.innerHTML = renderMyRequests();
+  else if (view === 'reports')      main.innerHTML = renderReports();
+  closeMobileSidebar();
+}
+
+// ───── HELPERS ─────
+function sBadge(s) {
+  var map = {open:'bg-blue-50 text-blue-700',in_progress:'bg-amber-50 text-amber-700',pending_approval:'bg-purple-50 text-purple-700',approved:'bg-green-50 text-green-700',rejected:'bg-red-50 text-red-700',resolved:'bg-teal-50 text-teal-700',closed:'bg-slate-100 text-slate-600'};
+  var lab = {open:'Open',in_progress:'In Progress',pending_approval:'Pending',approved:'Approved',rejected:'Rejected',resolved:'Resolved',closed:'Closed'};
+  return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ' + (map[s]||'bg-slate-100 text-slate-600') + '">' + (lab[s]||s) + '</span>';
+}
+function pBadge(p) {
+  var map = {low:'bg-slate-100 text-slate-600',medium:'bg-blue-50 text-blue-700',high:'bg-orange-50 text-orange-700',urgent:'bg-red-50 text-red-700'};
+  return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium capitalize ' + (map[p]||'bg-slate-100 text-slate-600') + '">' + p + '</span>';
+}
+function avatar(name, big) {
+  var i = name.split(' ').map(function(w){return w[0];}).join('').slice(0,2);
+  var cols = ['bg-joco-100 text-joco-700','bg-blue-100 text-blue-700','bg-purple-100 text-purple-700','bg-amber-100 text-amber-700','bg-pink-100 text-pink-700'];
+  var c = cols[name.charCodeAt(0) % cols.length];
+  var sz = big ? 'w-9 h-9 text-sm' : 'w-7 h-7 text-xs';
+  return '<div class="' + sz + ' ' + c + ' rounded-full flex items-center justify-center font-bold flex-shrink-0">' + i + '</div>';
+}
+function h(str) { return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ───── VIEWS ─────
+function renderOverview() {
+  var open = TICKETS.filter(function(t){return t.status==='open';}).length;
+  var inp  = TICKETS.filter(function(t){return t.status==='in_progress';}).length;
+  var res  = TICKETS.filter(function(t){return t.status==='resolved';}).length;
+  var cats = {};
+  TICKETS.forEach(function(t){ cats[t.type] = (cats[t.type]||0)+1; });
+  var catList = Object.keys(cats).map(function(k){return {k:k,v:cats[k]};}).sort(function(a,b){return b.v-a.v;});
+
+  var kpis = '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">'
+    + kpi('Total Requests',''+TICKETS.length,'+3 from last period','bg-blue-50','text-blue-600','M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z','tickets')
+    + kpi('Open Tickets',''+(open+inp), inp+' in progress','bg-amber-50','text-amber-600','M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z','tickets')
+    + kpi('Pending Approvals',''+APPROVALS.length,'Requires action','bg-purple-50','text-purple-600','M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z','approvals')
+    + kpi('Resolved',''+res,'This period','bg-teal-50','text-teal-600','M5 13l4 4L19 7','')
+    + '</div>';
+
+  var rows = TICKETS.slice(0,8).map(function(t) {
+    return '<tr class="hover:bg-slate-50/50 transition-colors cursor-pointer">'
+      +'<td class="px-5 py-3"><div class="text-sm font-medium text-slate-900 truncate max-w-[200px]">'+h(t.subject)+'</div></td>'
+      +'<td class="px-3 py-3 hidden sm:table-cell"><span class="text-xs text-slate-500">'+h(t.type)+'</span></td>'
+      +'<td class="px-3 py-3">'+sBadge(t.status)+'</td>'
+      +'<td class="px-3 py-3 hidden md:table-cell">'+pBadge(t.priority)+'</td>'
+      +'<td class="px-3 py-3 hidden lg:table-cell"><div class="flex items-center gap-2">'+avatar(t.employee)+'<span class="text-xs text-slate-600">'+h(t.employee)+'</span></div></td>'
+      +'<td class="px-5 py-3 text-right hidden sm:table-cell"><span class="text-xs text-slate-400">'+h(t.created)+'</span></td>'
+      +'</tr>';
+  }).join('');
+
+  var catBars = catList.map(function(c) {
+    var pct = Math.round((c.v/TICKETS.length)*100);
+    return '<div><div class="flex items-center justify-between mb-1"><span class="text-xs text-slate-600">'+h(c.k)+'</span><span class="text-xs font-medium text-slate-900">'+c.v+' <span class="text-slate-400 font-normal">('+pct+'%)</span></span></div>'
+      +'<div class="w-full bg-slate-100 rounded-full h-1.5"><div class="bg-orange-400 h-1.5 rounded-full" style="width:'+pct+'%"></div></div></div>';
+  }).join('');
+
+  var hrSection = '';
+  if (currentUser && currentUser.isHR) {
+    hrSection = '<div class="grid grid-cols-1 md:grid-cols-2 gap-5">'
+      +'<div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5"><h3 class="text-sm font-semibold text-slate-900 mb-4">HR Workload</h3>'
+      +'<div class="grid grid-cols-2 gap-3">'
+      +'<div class="p-3 bg-slate-50 rounded-lg text-center"><div class="text-xl font-bold text-slate-900">'+(open+inp)+'</div><div class="text-xs text-slate-500 mt-0.5">Active Tickets</div></div>'
+      +'<div class="p-3 bg-purple-50 rounded-lg text-center"><div class="text-xl font-bold text-purple-700">'+APPROVALS.length+'</div><div class="text-xs text-purple-600 mt-0.5">Awaiting Approval</div></div>'
+      +'<div class="p-3 bg-teal-50 rounded-lg text-center"><div class="text-xl font-bold text-teal-700">'+res+'</div><div class="text-xs text-teal-600 mt-0.5">Resolved (30d)</div></div>'
+      +'<div class="p-3 bg-orange-50 rounded-lg text-center"><div class="text-xl font-bold text-orange-700">0</div><div class="text-xs text-orange-600 mt-0.5">SLA Breached</div></div>'
+      +'</div></div>'
+      +'<div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5"><h3 class="text-sm font-semibold text-slate-900 mb-4">SLA Policy</h3><div class="space-y-2">'
+      +[['Urgent','4h','bg-red-100 text-red-700'],['High','24h','bg-orange-100 text-orange-700'],['Medium','72h','bg-blue-100 text-blue-700'],['Low','168h','bg-slate-100 text-slate-600']].map(function(p){
+        return '<div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium '+p[2]+'">'+p[0]+'</span><span class="text-sm font-medium text-slate-900">'+p[1]+'</span><span class="text-xs text-green-600 font-medium">On track</span></div>';
+      }).join('')
+      +'</div></div></div>';
+  }
+
+  return '<div class="p-5 space-y-5">'
+    +'<div class="flex items-center justify-between flex-wrap gap-3"><div><h2 class="text-base font-semibold text-slate-900">HR Operations Dashboard</h2><p class="text-xs text-slate-400 mt-0.5">Last 30 days &mdash; Dec 2026</p></div>'
+    +'<div class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-1 shadow-sm">'
+    +['Today','7 Days','30 Days','Month'].map(function(l,i){return '<button class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors '+(i===2?'bg-orange-500 text-white shadow-sm':'text-slate-600 hover:bg-slate-100')+'">'+l+'</button>';}).join('')
+    +'</div></div>'
+    + kpis
+    +'<div class="grid grid-cols-1 xl:grid-cols-3 gap-5">'
+    +'<div class="xl:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm">'
+    +'<div class="flex items-center justify-between px-5 py-4 border-b border-slate-100"><h3 class="text-sm font-semibold text-slate-900">Recent Requests</h3><button onclick="navigate(\'tickets\')" class="text-xs text-orange-500 hover:text-orange-600 font-medium">View all</button></div>'
+    +'<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="bg-slate-50/60">'
+    +'<th class="text-left px-5 py-2.5 text-xs font-medium text-slate-500">Request</th>'
+    +'<th class="text-left px-3 py-2.5 text-xs font-medium text-slate-500 hidden sm:table-cell">Type</th>'
+    +'<th class="text-left px-3 py-2.5 text-xs font-medium text-slate-500">Status</th>'
+    +'<th class="text-left px-3 py-2.5 text-xs font-medium text-slate-500 hidden md:table-cell">Priority</th>'
+    +'<th class="text-left px-3 py-2.5 text-xs font-medium text-slate-500 hidden lg:table-cell">Employee</th>'
+    +'<th class="text-right px-5 py-2.5 text-xs font-medium text-slate-500 hidden sm:table-cell">Time</th>'
+    +'</tr></thead><tbody class="divide-y divide-slate-50">'+rows+'</tbody></table></div></div>'
+    +'<div class="space-y-4">'
+    +'<div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4"><h3 class="text-sm font-semibold text-slate-900 mb-3">People Overview</h3><div class="space-y-2">'
+    +[['Active Employees',''+EMPLOYEES.filter(function(e){return e.status==='active';}).length,'bg-joco-50','text-joco-600','M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z','employees'],
+      ['Active Onboarding',''+ONBOARDING.length,'bg-green-50','text-green-600','M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z','onboarding'],
+      ['Active Offboarding',''+OFFBOARDING.length,'bg-red-50','text-red-500','M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1','offboarding']
+    ].map(function(r){
+      return '<div class="flex items-center justify-between p-2.5 rounded-lg hover:bg-slate-50 cursor-pointer" onclick="navigate(\''+r[5]+'\')">'
+        +'<div class="flex items-center gap-2.5"><div class="w-8 h-8 '+r[2]+' rounded-lg flex items-center justify-center"><svg class="w-4 h-4 '+r[3]+'" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="'+r[4]+'"/></svg></div>'
+        +'<span class="text-sm text-slate-700">'+r[0]+'</span></div>'
+        +'<span class="text-lg font-bold text-slate-900">'+r[1]+'</span></div>';
+    }).join('')
+    +'</div></div>'
+    +'<div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4"><h3 class="text-sm font-semibold text-slate-900 mb-3">Tickets by Category</h3><div class="space-y-2.5">'+catBars+'</div></div>'
+    +'</div></div>'
+    + hrSection
+    +'</div>';
+}
+
+function kpi(label, value, sub, iconBg, iconColor, path, linkView) {
+  var onclick = linkView ? 'onclick="navigate(\''+linkView+'\')" style="cursor:pointer"' : '';
+  return '<div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 hover:shadow-md transition-shadow" '+onclick+'>'
+    +'<div class="flex items-center justify-between mb-2">'
+    +'<span class="text-xs font-medium text-slate-500">'+label+'</span>'
+    +'<div class="w-8 h-8 '+iconBg+' rounded-lg flex items-center justify-center"><svg class="w-4 h-4 '+iconColor+'" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="'+path+'"/></svg></div>'
+    +'</div>'
+    +'<div class="text-2xl font-bold text-slate-900">'+value+'</div>'
+    +'<div class="text-xs text-slate-400 mt-0.5">'+sub+'</div>'
+    +'</div>';
+}
+
+function renderEmployees() {
+  var rows = EMPLOYEES.map(function(e) {
+    var sc = e.status==='active'?'bg-green-50 text-green-700':e.status==='onboarding'?'bg-blue-50 text-blue-700':'bg-slate-100 text-slate-600';
+    return '<tr class="hover:bg-slate-50/50 transition-colors cursor-pointer">'
+      +'<td class="px-5 py-3"><div class="flex items-center gap-3">'+avatar(e.name)+'<div><div class="text-sm font-medium text-slate-900">'+h(e.name)+'</div></div></div></td>'
+      +'<td class="px-3 py-3 hidden sm:table-cell"><span class="text-sm text-slate-600">'+h(e.title)+'</span></td>'
+      +'<td class="px-3 py-3 hidden md:table-cell"><span class="text-xs text-slate-500">'+h(e.dept)+'</span></td>'
+      +'<td class="px-3 py-3 hidden lg:table-cell"><span class="text-xs text-slate-400">'+h(e.email)+'</span></td>'
+      +'<td class="px-3 py-3"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium capitalize '+sc+'">'+e.status+'</span></td>'
+      +'<td class="px-3 py-3 hidden xl:table-cell"><span class="text-xs text-slate-400">'+e.joined+'</span></td>'
+      +'</tr>';
+  }).join('');
+  return '<div class="p-5">'
+    +'<div class="flex items-center justify-between mb-5 flex-wrap gap-3">'
+    +'<div class="flex items-center gap-3 flex-1 min-w-0"><input type="text" class="input max-w-xs" placeholder="Search employees..." oninput="filterEmp(this.value)">'
+    +'<select class="block rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-orange-400 focus:ring-1 focus:ring-orange-400 outline-none bg-white">'
+    +'<option>All Departments</option><option>Engineering</option><option>Product</option><option>Finance</option><option>Marketing</option><option>Sales</option></select></div>'
+    +'<button class="btn-primary text-xs py-1.5"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>Add Employee</button>'
+    +'</div>'
+    +'<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"><table class="w-full text-sm">'
+    +'<thead><tr class="bg-slate-50/80">'
+    +'<th class="text-left px-5 py-3 text-xs font-medium text-slate-500">Employee</th>'
+    +'<th class="text-left px-3 py-3 text-xs font-medium text-slate-500 hidden sm:table-cell">Title</th>'
+    +'<th class="text-left px-3 py-3 text-xs font-medium text-slate-500 hidden md:table-cell">Department</th>'
+    +'<th class="text-left px-3 py-3 text-xs font-medium text-slate-500 hidden lg:table-cell">Email</th>'
+    +'<th class="text-left px-3 py-3 text-xs font-medium text-slate-500">Status</th>'
+    +'<th class="text-left px-3 py-3 text-xs font-medium text-slate-500 hidden xl:table-cell">Joined</th>'
+    +'</tr></thead><tbody id="emp-tbody" class="divide-y divide-slate-50">'+rows+'</tbody></table></div></div>';
+}
+
+function renderTickets() {
+  var rows = TICKETS.map(function(t) {
+    return '<tr class="hover:bg-slate-50/50 transition-colors cursor-pointer">'
+      +'<td class="px-5 py-3"><div class="text-sm font-medium text-slate-900 max-w-[220px] truncate">'+h(t.subject)+'</div></td>'
+      +'<td class="px-3 py-3 hidden sm:table-cell"><span class="text-xs text-slate-500">'+h(t.type)+'</span></td>'
+      +'<td class="px-3 py-3">'+sBadge(t.status)+'</td>'
+      +'<td class="px-3 py-3 hidden md:table-cell">'+pBadge(t.priority)+'</td>'
+      +'<td class="px-3 py-3 hidden lg:table-cell"><div class="flex items-center gap-2">'+avatar(t.employee)+'<span class="text-xs text-slate-600">'+h(t.employee)+'</span></div></td>'
+      +'<td class="px-5 py-3 text-right hidden sm:table-cell"><span class="text-xs text-slate-400">'+t.created+'</span></td>'
+      +'</tr>';
+  }).join('');
+  return '<div class="p-5">'
+    +'<div class="flex items-center justify-between mb-5 flex-wrap gap-3">'
+    +'<div class="flex items-center gap-2 flex-wrap">'
+    +['All','Open','In Progress','Pending','Resolved'].map(function(l,i){return '<button class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors '+(i===0?'bg-orange-500 text-white':'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50')+'">'+l+'</button>';}).join('')
+    +'</div>'
+    +'<button onclick="showNewRequest()" class="btn-primary text-xs py-1.5"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>New Ticket</button>'
+    +'</div>'
+    +'<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"><table class="w-full text-sm">'
+    +'<thead><tr class="bg-slate-50/80">'
+    +'<th class="text-left px-5 py-3 text-xs font-medium text-slate-500">Subject</th>'
+    +'<th class="text-left px-3 py-3 text-xs font-medium text-slate-500 hidden sm:table-cell">Type</th>'
+    +'<th class="text-left px-3 py-3 text-xs font-medium text-slate-500">Status</th>'
+    +'<th class="text-left px-3 py-3 text-xs font-medium text-slate-500 hidden md:table-cell">Priority</th>'
+    +'<th class="text-left px-3 py-3 text-xs font-medium text-slate-500 hidden lg:table-cell">Employee</th>'
+    +'<th class="text-right px-5 py-3 text-xs font-medium text-slate-500 hidden sm:table-cell">Submitted</th>'
+    +'</tr></thead><tbody class="divide-y divide-slate-50">'+rows+'</tbody></table></div></div>';
+}
+
+function renderApprovals() {
+  if (APPROVALS.length === 0) {
+    return '<div class="p-5"><div class="bg-white rounded-xl border border-slate-200 shadow-sm p-12 text-center"><div class="text-slate-400 text-sm">No pending approvals</div></div></div>';
+  }
+  var cards = APPROVALS.map(function(a) {
+    return '<div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">'
+      +'<div class="flex items-start gap-3 flex-1 min-w-0">'
+      +avatar(a.employee,true)
+      +'<div class="flex-1 min-w-0">'
+      +'<div class="text-sm font-semibold text-slate-900">'+h(a.subject)+'</div>'
+      +'<div class="flex items-center gap-2 mt-1 flex-wrap">'
+      +'<span class="text-xs text-slate-500">'+h(a.employee)+'</span>'
+      +'<span class="text-slate-200">&middot;</span>'
+      +'<span class="text-xs text-slate-500">'+h(a.type)+'</span>'
+      +'<span class="text-slate-200">&middot;</span>'+pBadge(a.priority)
+      +'</div>'
+      +'<div class="text-xs text-slate-400 mt-1">Submitted '+a.submitted+'</div>'
+      +'</div></div>'
+      +'<div class="flex items-center gap-2 mt-4 pt-4 border-t border-slate-100">'
+      +'<button class="inline-flex items-center gap-1.5 px-4 py-2 bg-green-500 text-white text-sm font-medium rounded-lg hover:bg-green-600 transition-colors" onclick="approveCard(this)"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>Approve</button>'
+      +'<button class="inline-flex items-center gap-1.5 px-4 py-2 bg-white text-red-600 text-sm font-medium rounded-lg border border-red-200 hover:bg-red-50 transition-colors" onclick="approveCard(this)"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>Reject</button>'
+      +'<button class="ml-auto text-xs text-slate-400 hover:text-slate-600 font-medium">View details</button>'
+      +'</div></div>';
+  }).join('');
+  return '<div class="p-5 max-w-3xl">'
+    +'<div class="mb-5"><h2 class="text-sm font-semibold text-slate-900">Pending Approvals</h2><p class="text-xs text-slate-400 mt-0.5">'+APPROVALS.length+' request'+(APPROVALS.length!==1?'s':'')+' awaiting your decision</p></div>'
+    +'<div class="space-y-3" id="approval-list">'+cards+'</div></div>';
+}
+
+function renderOnboarding() {
+  var cards = ONBOARDING.map(function(o) {
+    return '<div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 hover:shadow-md transition-shadow">'
+      +'<div class="flex items-center gap-3 mb-4">'+avatar(o.name,true)
+      +'<div><div class="text-sm font-semibold text-slate-900">'+h(o.name)+'</div><div class="text-xs text-slate-500">'+h(o.title)+'</div></div></div>'
+      +'<div class="space-y-2 text-xs text-slate-500">'
+      +'<div class="flex justify-between"><span>Department</span><span class="font-medium text-slate-700">'+h(o.dept)+'</span></div>'
+      +'<div class="flex justify-between"><span>Manager</span><span class="font-medium text-slate-700">'+h(o.manager)+'</span></div>'
+      +'<div class="flex justify-between"><span>Start Date</span><span class="font-medium text-slate-700">'+h(o.start)+'</span></div>'
+      +'</div>'
+      +'<div class="mt-4"><div class="flex justify-between items-center mb-1.5"><span class="text-xs text-slate-500">Progress</span><span class="text-xs font-semibold text-slate-900">'+o.progress+'%</span></div>'
+      +'<div class="w-full bg-slate-100 rounded-full h-2"><div class="bg-orange-400 h-2 rounded-full" style="width:'+o.progress+'%"></div></div></div></div>';
+  }).join('');
+  return '<div class="p-5">'
+    +'<div class="flex items-center justify-between mb-5"><div><h2 class="text-sm font-semibold text-slate-900">Active Onboarding</h2><p class="text-xs text-slate-400 mt-0.5">'+ONBOARDING.length+' employees currently onboarding</p></div>'
+    +'<button class="btn-primary text-xs py-1.5"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>New Onboarding</button></div>'
+    +'<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">'+cards+'</div></div>';
+}
+
+function renderOffboarding() {
+  var cards = OFFBOARDING.map(function(o) {
+    return '<div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 hover:shadow-md transition-shadow">'
+      +'<div class="flex items-center gap-3 mb-4">'+avatar(o.name,true)
+      +'<div><div class="text-sm font-semibold text-slate-900">'+h(o.name)+'</div><div class="text-xs text-slate-500">'+h(o.title)+'</div></div></div>'
+      +'<div class="space-y-2 text-xs text-slate-500">'
+      +'<div class="flex justify-between"><span>Last Day</span><span class="font-medium text-red-600">'+h(o.last_day)+'</span></div>'
+      +'<div class="flex justify-between"><span>Manager</span><span class="font-medium text-slate-700">'+h(o.manager)+'</span></div>'
+      +'<div class="flex justify-between"><span>Reason</span><span class="font-medium text-slate-700">'+h(o.reason)+'</span></div>'
+      +'</div>'
+      +'<div class="mt-4"><div class="flex justify-between items-center mb-1.5"><span class="text-xs text-slate-500">Completion</span><span class="text-xs font-semibold text-slate-900">'+o.progress+'%</span></div>'
+      +'<div class="w-full bg-slate-100 rounded-full h-2"><div class="bg-red-400 h-2 rounded-full" style="width:'+o.progress+'%"></div></div></div></div>';
+  }).join('');
+  return '<div class="p-5">'
+    +'<div class="flex items-center justify-between mb-5"><div><h2 class="text-sm font-semibold text-slate-900">Active Offboarding</h2><p class="text-xs text-slate-400 mt-0.5">'+OFFBOARDING.length+' employees in offboarding process</p></div>'
+    +'<button class="btn-primary text-xs py-1.5"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>New Offboarding</button></div>'
+    +'<div class="grid grid-cols-1 md:grid-cols-2 gap-4">'+cards+'</div></div>';
+}
+
+function renderKnowledge() {
+  var cards = KNOWLEDGE.map(function(k) {
+    return '<div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 hover:shadow-md transition-shadow cursor-pointer">'
+      +'<div class="flex items-start justify-between mb-3">'
+      +'<div class="w-9 h-9 bg-blue-50 rounded-lg flex items-center justify-center flex-shrink-0"><svg class="w-[18px] h-[18px] text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg></div>'
+      +'<span class="text-xs text-slate-400">'+k.views+' views</span></div>'
+      +'<h3 class="text-sm font-semibold text-slate-900 mb-1">'+h(k.title)+'</h3>'
+      +'<div class="flex items-center justify-between mt-3"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">'+h(k.category)+'</span><span class="text-xs text-slate-400">'+k.updated+'</span></div></div>';
+  }).join('');
+  return '<div class="p-5">'
+    +'<div class="flex items-center justify-between mb-5 flex-wrap gap-3">'
+    +'<div class="flex-1 min-w-0 max-w-sm"><input type="text" class="input" placeholder="Search knowledge base..."></div>'
+    +'<button class="btn-primary text-xs py-1.5"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>New Article</button>'
+    +'</div><div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">'+cards+'</div></div>';
+}
+
+function renderMyRequests() {
+  var mine = currentUser && currentUser.isHR ? TICKETS.slice(0,5) : TICKETS.filter(function(t,i){return i%3===0;});
+  var rows = mine.map(function(t) {
+    return '<tr class="hover:bg-slate-50/50 transition-colors cursor-pointer">'
+      +'<td class="px-5 py-3"><div class="text-sm font-medium text-slate-900 max-w-[220px] truncate">'+h(t.subject)+'</div></td>'
+      +'<td class="px-3 py-3 hidden sm:table-cell"><span class="text-xs text-slate-500">'+h(t.type)+'</span></td>'
+      +'<td class="px-3 py-3">'+sBadge(t.status)+'</td>'
+      +'<td class="px-3 py-3 hidden md:table-cell">'+pBadge(t.priority)+'</td>'
+      +'<td class="px-5 py-3 text-right hidden sm:table-cell"><span class="text-xs text-slate-400">'+t.created+'</span></td>'
+      +'</tr>';
+  }).join('');
+  return '<div class="p-5">'
+    +'<div class="flex items-center justify-between mb-5"><h2 class="text-sm font-semibold text-slate-900">My Requests</h2>'
+    +'<button onclick="showNewRequest()" class="btn-primary text-xs py-1.5"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>New Request</button></div>'
+    +'<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"><table class="w-full text-sm">'
+    +'<thead><tr class="bg-slate-50/80">'
+    +'<th class="text-left px-5 py-3 text-xs font-medium text-slate-500">Subject</th>'
+    +'<th class="text-left px-3 py-3 text-xs font-medium text-slate-500 hidden sm:table-cell">Type</th>'
+    +'<th class="text-left px-3 py-3 text-xs font-medium text-slate-500">Status</th>'
+    +'<th class="text-left px-3 py-3 text-xs font-medium text-slate-500 hidden md:table-cell">Priority</th>'
+    +'<th class="text-right px-5 py-3 text-xs font-medium text-slate-500 hidden sm:table-cell">Submitted</th>'
+    +'</tr></thead><tbody class="divide-y divide-slate-50">'+rows+'</tbody></table></div></div>';
+}
+
+function renderReports() {
+  var reports = [
+    ['Ticket Volume Report','Monthly breakdown of ticket submissions by category and priority'],
+    ['SLA Compliance Report','Response and resolution times against SLA targets'],
+    ['Employee Headcount','Active, onboarding, and offboarding trends over time'],
+    ['Leave & Absence Summary','Leave request patterns and approval rates by department'],
+  ];
+  var cards = reports.map(function(r) {
+    return '<div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 hover:shadow-md transition-shadow cursor-pointer">'
+      +'<div class="flex items-start gap-4">'
+      +'<div class="w-10 h-10 bg-orange-50 rounded-xl flex items-center justify-center flex-shrink-0"><svg class="w-5 h-5 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div>'
+      +'<div><h3 class="text-sm font-semibold text-slate-900">'+r[0]+'</h3><p class="text-xs text-slate-500 mt-1">'+r[1]+'</p>'
+      +'<button class="mt-3 text-xs text-orange-500 hover:text-orange-600 font-medium">Generate report &rarr;</button></div></div></div>';
+  }).join('');
+  return '<div class="p-5"><div class="mb-5"><h2 class="text-sm font-semibold text-slate-900">Reports &amp; Analytics</h2><p class="text-xs text-slate-400 mt-0.5">HR metrics and insights</p></div>'
+    +'<div class="grid grid-cols-1 md:grid-cols-2 gap-5">'+cards+'</div></div>';
+}
+
+// ───── UI ─────
+function toggleSidebar() {
+  var s = document.getElementById('sidebar');
+  s.classList.toggle('collapsed');
+  localStorage.setItem('joco-sb', s.classList.contains('collapsed') ? '1' : '0');
+}
+(function() {
+  if (window.innerWidth >= 1024 && localStorage.getItem('joco-sb') === '1') {
+    var s = document.getElementById('sidebar');
+    if (s) s.classList.add('collapsed');
+  }
+})();
+function toggleMobileSidebar() {
+  document.getElementById('sidebar').classList.toggle('mobile-open');
+  document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+}
+function closeMobileSidebar() {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('sidebar-backdrop').classList.add('hidden');
+}
+function toggleNotifications() {
+  document.getElementById('notif-dropdown').classList.toggle('hidden');
+}
+document.addEventListener('click', function(e) {
+  var c = document.getElementById('notif-container');
+  if (c && !c.contains(e.target)) {
+    var d = document.getElementById('notif-dropdown');
+    if (d) d.classList.add('hidden');
+  }
+});
+function showNewRequest() { document.getElementById('modal').classList.remove('hidden'); }
+function closeModal()     { document.getElementById('modal').classList.add('hidden'); }
+function submitReq() {
+  closeModal();
+  alert('Request submitted successfully!');
+}
+function approveCard(btn) {
+  btn.closest('.space-y-3 > div, .bg-white.rounded-xl').style.opacity = '0.4';
+  btn.closest('.space-y-3 > div, .bg-white.rounded-xl').style.pointerEvents = 'none';
+}
+function filterEmp(q) {
+  var rows = document.querySelectorAll('#emp-tbody tr');
+  rows.forEach(function(row) {
+    row.style.display = row.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>
