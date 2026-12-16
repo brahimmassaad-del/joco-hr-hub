@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Approvals – JOCO HR Hub{% endblock %}
+{% block header_left %}
+<div>
+  <h1 class="text-base font-semibold text-slate-900">Approvals</h1>
+  <p class="text-xs text-slate-400">Review and decide on pending requests</p>
+</div>
+{% endblock %}
+{% block content %}
+<div class="p-6 space-y-6">
+
+  <!-- Pending -->
+  {% if pending %}
+  <div>
+    <h2 class="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+      Pending Your Decision
+      <span class="bg-red-500 text-white text-xs rounded-full px-2 py-0.5 font-medium">{{ pending|length }}</span>
+    </h2>
+    <div class="space-y-3">
+      {% for approval in pending %}
+      <div class="card p-5 border-l-4 border-l-amber-400">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-xs font-mono text-slate-400">{{ approval.ticket.ticket_number }}</span>
+              <span class="badge priority-{{ approval.ticket.priority }}">{{ approval.ticket.priority.title() }}</span>
+              <span class="badge bg-slate-100 text-slate-600 capitalize">{{ (approval.ticket.ticket_type or 'general').replace('_',' ') }}</span>
+            </div>
+            <h3 class="text-sm font-semibold text-slate-900 mb-1">{{ approval.ticket.title }}</h3>
+            <p class="text-xs text-slate-500">Requested by <strong>{{ approval.ticket.requester.name }}</strong> · {{ approval.created_at.strftime('%b %d, %Y') }}</p>
+            {% if approval.ticket.description %}
+            <p class="text-xs text-slate-600 mt-2 line-clamp-2">{{ approval.ticket.description }}</p>
+            {% endif %}
+          </div>
+          <a href="{{ url_for('approval_detail', ticket_id=approval.ticket_id) }}"
+            class="btn-primary text-xs py-1.5 px-3 flex-shrink-0">
+            Review
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- My Approvals (employee view) -->
+  {% if my_approvals is defined %}
+  <div class="card">
+    <div class="px-5 py-4 border-b border-slate-100">
+      <h2 class="text-sm font-semibold text-slate-900">Approvals on My Requests</h2>
+    </div>
+    <div class="divide-y divide-slate-50">
+      {% for approval in my_approvals %}
+      <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono text-slate-400">{{ approval.ticket.ticket_number }}</span>
+          <p class="text-sm font-medium text-slate-800 mt-0.5">{{ approval.ticket.title }}</p>
+          <p class="text-xs text-slate-400 mt-0.5">Approver: {{ approval.approver.name }} · {{ approval.created_at.strftime('%b %d') }}</p>
+        </div>
+        <span class="badge {% if approval.status == 'approved' %}bg-green-50 text-green-700{% elif approval.status == 'rejected' %}bg-red-50 text-red-700{% else %}bg-amber-50 text-amber-700{% endif %}">
+          {{ approval.status.title() }}
+        </span>
+      </div>
+      {% else %}
+      <div class="px-5 py-10 text-center text-sm text-slate-400">No approval requests yet</div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- History -->
+  {% if history is defined and history %}
+  <div>
+    <h2 class="text-sm font-semibold text-slate-700 mb-3">Recent Decisions</h2>
+    <div class="card overflow-hidden">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-slate-100 bg-slate-50/60">
+            <th class="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Ticket</th>
+            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Requester</th>
+            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Decision</th>
+            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Date</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-50">
+          {% for approval in history %}
+          <tr class="hover:bg-slate-50/40">
+            <td class="px-5 py-3">
+              <span class="text-xs font-mono text-slate-400">{{ approval.ticket.ticket_number }}</span>
+              <p class="text-xs font-medium text-slate-700 mt-0.5">{{ approval.ticket.title }}</p>
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-600">{{ approval.ticket.requester.name }}</td>
+            <td class="px-4 py-3">
+              <span class="badge {% if approval.status == 'approved' %}bg-green-50 text-green-700{% else %}bg-red-50 text-red-700{% endif %}">
+                {{ approval.status.title() }}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-500">{{ (approval.decided_at or approval.created_at).strftime('%b %d, %Y') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if not pending and (not history or not history) and (not my_approvals or not my_approvals) %}
+  <div class="card py-16 text-center">
+    <div class="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center mx-auto mb-3">
+      <svg class="w-6 h-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    </div>
+    <p class="text-sm font-medium text-slate-700">All caught up</p>
+    <p class="text-xs text-slate-400 mt-1">No pending approvals at this time</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

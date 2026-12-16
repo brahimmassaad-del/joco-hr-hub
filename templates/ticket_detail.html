@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %}{{ ticket.ticket_number }} – JOCO HR Hub{% endblock %}
+{% block header_left %}
+<div class="flex items-center gap-2 text-sm text-slate-500">
+  {% if current_user.is_hr %}
+  <a href="{{ url_for('tickets') }}" class="hover:text-slate-700">Tickets</a>
+  {% else %}
+  <a href="{{ url_for('my_requests') }}" class="hover:text-slate-700">My Requests</a>
+  {% endif %}
+  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5l7 7-7 7"/></svg>
+  <span class="text-slate-900 font-medium font-mono">{{ ticket.ticket_number }}</span>
+</div>
+{% endblock %}
+{% block content %}
+<div class="p-6 max-w-5xl mx-auto">
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Main content -->
+    <div class="lg:col-span-2 space-y-5">
+
+      <!-- Ticket header -->
+      <div class="card p-6">
+        <div class="flex items-start justify-between gap-4 mb-4">
+          <div class="flex-1">
+            <h1 class="text-lg font-semibold text-slate-900 mb-2">{{ ticket.title }}</h1>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge status-{{ ticket.status }} text-sm py-1 px-2.5">{{ ticket.status.replace('_',' ').title() }}</span>
+              <span class="badge priority-{{ ticket.priority }} text-sm py-1 px-2.5">{{ ticket.priority.title() }} Priority</span>
+              <span class="badge bg-slate-100 text-slate-600 text-sm py-1 px-2.5 capitalize">{{ (ticket.ticket_type or 'general').replace('_',' ') }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="prose text-sm text-slate-600 leading-relaxed">
+          {{ ticket.description or 'No description provided.' }}
+        </div>
+      </div>
+
+      <!-- Comments -->
+      <div class="card">
+        <div class="px-5 py-4 border-b border-slate-100">
+          <h2 class="text-sm font-semibold text-slate-900">Activity <span class="text-slate-400 font-normal">({{ comments|length }})</span></h2>
+        </div>
+        <div class="divide-y divide-slate-50">
+          {% for comment in comments %}
+          <div class="px-5 py-4 {% if comment.is_internal %}bg-amber-50/40{% endif %}">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 bg-joco-100 rounded-full flex items-center justify-center text-joco-700 text-xs font-bold flex-shrink-0">
+                {{ comment.author.initials }}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-sm font-medium text-slate-900">{{ comment.author.name }}</span>
+                  <span class="text-xs text-slate-400">{{ comment.created_at.strftime('%b %d, %H:%M') }}</span>
+                  {% if comment.is_internal %}
+                  <span class="badge bg-amber-100 text-amber-700 text-xs">Internal</span>
+                  {% endif %}
+                </div>
+                <p class="text-sm text-slate-600 leading-relaxed">{{ comment.content }}</p>
+              </div>
+            </div>
+          </div>
+          {% else %}
+          <div class="px-5 py-8 text-center text-sm text-slate-400">No activity yet</div>
+          {% endfor %}
+        </div>
+
+        <!-- Add comment -->
+        <div class="px-5 py-4 border-t border-slate-100 bg-slate-50/40">
+          <form method="POST" action="{{ url_for('add_comment', ticket_id=ticket.id) }}">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 bg-joco-100 rounded-full flex items-center justify-center text-joco-700 text-xs font-bold flex-shrink-0">
+                {{ current_user.initials }}
+              </div>
+              <div class="flex-1">
+                <textarea name="content" rows="2" class="textarea mb-2" placeholder="Add a comment…" required></textarea>
+                <div class="flex items-center justify-between">
+                  {% if current_user.is_hr %}
+                  <label class="flex items-center gap-2 text-xs text-slate-500 cursor-pointer">
+                    <input type="checkbox" name="is_internal" value="true" class="rounded">
+                    Internal note (not visible to requester)
+                  </label>
+                  {% else %}
+                  <div></div>
+                  {% endif %}
+                  <button type="submit" class="btn-primary text-xs py-1.5 px-3">Post</button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="space-y-4">
+
+      <!-- Details -->
+      <div class="card p-5">
+        <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-4">Details</h3>
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs text-slate-500">Ticket</span>
+            <span class="text-xs font-mono font-medium text-slate-700">{{ ticket.ticket_number }}</span>
+          </div>
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs text-slate-500">Requester</span>
+            <div class="flex items-center gap-1.5">
+              <div class="w-5 h-5 bg-joco-100 rounded-full flex items-center justify-center text-joco-700 text-xs font-bold">{{ ticket.requester.initials }}</div>
+              <span class="text-xs font-medium text-slate-700">{{ ticket.requester.name }}</span>
+            </div>
+          </div>
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs text-slate-500">Department</span>
+            <span class="text-xs text-slate-700">{{ ticket.requester.department or '—' }}</span>
+          </div>
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs text-slate-500">Submitted</span>
+            <span class="text-xs text-slate-700">{{ ticket.created_at.strftime('%b %d, %Y') }}</span>
+          </div>
+          {% if ticket.due_date %}
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs text-slate-500">Due Date</span>
+            <span class="text-xs {% if ticket.due_date < now().date() and ticket.status not in ['resolved','closed'] %}text-red-600 font-medium{% else %}text-slate-700{% endif %}">
+              {{ ticket.due_date.strftime('%b %d, %Y') }}
+            </span>
+          </div>
+          {% endif %}
+          {% if ticket.assignee %}
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs text-slate-500">Assigned To</span>
+            <span class="text-xs font-medium text-slate-700">{{ ticket.assignee.name }}</span>
+          </div>
+          {% endif %}
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs text-slate-500">Comments</span>
+            <span class="text-xs text-slate-700">{{ ticket.comments.count() }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- HR Actions -->
+      {% if current_user.is_hr %}
+      <div class="card p-5">
+        <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-4">Update Ticket</h3>
+        <form method="POST" action="{{ url_for('update_ticket', ticket_id=ticket.id) }}" class="space-y-3">
+          <div>
+            <label class="label text-xs">Status</label>
+            <select name="status" class="select text-xs py-1.5">
+              {% for s in ['open','in_progress','pending_approval','approved','rejected','resolved','closed'] %}
+              <option value="{{ s }}" {{ 'selected' if ticket.status == s }}>{{ s.replace('_',' ').title() }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="label text-xs">Priority</label>
+            <select name="priority" class="select text-xs py-1.5">
+              {% for p in ['low','medium','high','urgent'] %}
+              <option value="{{ p }}" {{ 'selected' if ticket.priority == p }}>{{ p.title() }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="label text-xs">Assign To</label>
+            <select name="assignee_id" class="select text-xs py-1.5">
+              <option value="">Unassigned</option>
+              {% for hr in hr_users %}
+              <option value="{{ hr.id }}" {{ 'selected' if ticket.assignee_id == hr.id }}>{{ hr.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="w-full btn-primary justify-center text-xs py-1.5">Update</button>
+        </form>
+      </div>
+
+      <!-- Request Approval -->
+      {% if ticket.status not in ['pending_approval','approved','rejected','resolved','closed'] %}
+      <div class="card p-5">
+        <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-4">Request Approval</h3>
+        <form method="POST" action="{{ url_for('request_approval', ticket_id=ticket.id) }}" class="space-y-3">
+          <div>
+            <label class="label text-xs">Select Approver</label>
+            <select name="approver_id" class="select text-xs py-1.5" required>
+              <option value="">Choose approver…</option>
+              {% for m in managers %}
+              <option value="{{ m.id }}">{{ m.name }} ({{ m.role.replace('_',' ').title() }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="w-full btn-secondary justify-center text-xs py-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+            Send for Approval
+          </button>
+        </form>
+      </div>
+      {% endif %}
+      {% endif %}
+
+      <!-- Approval status -->
+      {% if approvals %}
+      <div class="card p-5">
+        <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-4">Approvals</h3>
+        <div class="space-y-3">
+          {% for approval in approvals %}
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <div class="w-6 h-6 bg-slate-100 rounded-full flex items-center justify-center text-xs font-bold text-slate-600">{{ approval.approver.initials }}</div>
+              <div>
+                <p class="text-xs font-medium text-slate-700">{{ approval.approver.name }}</p>
+                <p class="text-xs text-slate-400">{{ approval.created_at.strftime('%b %d') }}</p>
+              </div>
+            </div>
+            <span class="badge {% if approval.status == 'approved' %}bg-green-50 text-green-700{% elif approval.status == 'rejected' %}bg-red-50 text-red-700{% else %}bg-amber-50 text-amber-700{% endif %} text-xs">
+              {{ approval.status.title() }}
+            </span>
+          </div>
+          {% if approval.comment %}
+          <p class="text-xs text-slate-500 italic ml-8">"{{ approval.comment }}"</p>
+          {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}

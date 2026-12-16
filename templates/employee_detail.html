@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}{{ emp.name }} – JOCO HR Hub{% endblock %}
+{% block header_left %}
+<div class="flex items-center gap-2 text-sm text-slate-500">
+  <a href="{{ url_for('employees') }}" class="hover:text-slate-700">Directory</a>
+  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5l7 7-7 7"/></svg>
+  <span class="text-slate-900 font-medium">{{ emp.name }}</span>
+</div>
+{% endblock %}
+{% block content %}
+<div class="p-6 max-w-4xl space-y-6">
+
+  <!-- Profile card -->
+  <div class="card p-6">
+    <div class="flex items-start gap-6">
+      <div class="w-16 h-16 bg-joco-100 rounded-2xl flex items-center justify-center text-joco-700 text-xl font-bold flex-shrink-0">
+        {{ emp.initials }}
+      </div>
+      <div class="flex-1">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h1 class="text-xl font-bold text-slate-900">{{ emp.name }}</h1>
+            <p class="text-sm text-slate-500 mt-0.5">{{ emp.job_title or '—' }}</p>
+            <div class="flex items-center gap-2 mt-2">
+              {% if emp.department %}
+              <span class="badge bg-slate-100 text-slate-600">{{ emp.department }}</span>
+              {% endif %}
+              <span class="badge {% if emp.role == 'super_admin' %}bg-purple-50 text-purple-700{% elif emp.role == 'hr_admin' %}bg-blue-50 text-blue-700{% elif emp.role == 'manager' %}bg-teal-50 text-teal-700{% else %}bg-slate-100 text-slate-600{% endif %} capitalize">
+                {{ emp.role.replace('_',' ').title() }}
+              </span>
+              {% if emp.is_active %}
+              <span class="badge bg-green-50 text-green-700">Active</span>
+              {% else %}
+              <span class="badge bg-red-50 text-red-700">Inactive</span>
+              {% endif %}
+            </div>
+          </div>
+          {% if current_user.is_hr or current_user.id == emp.id %}
+          <a href="{{ url_for('edit_employee', user_id=emp.id) }}" class="btn-secondary text-xs">Edit Profile</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4 pt-5 border-t border-slate-100">
+      <div>
+        <p class="text-xs text-slate-400 mb-0.5">Email</p>
+        <p class="text-sm text-slate-700 font-medium">{{ emp.email }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-slate-400 mb-0.5">Phone</p>
+        <p class="text-sm text-slate-700 font-medium">{{ emp.phone or '—' }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-slate-400 mb-0.5">Location</p>
+        <p class="text-sm text-slate-700 font-medium">{{ emp.location or '—' }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-slate-400 mb-0.5">Start Date</p>
+        <p class="text-sm text-slate-700 font-medium">{{ emp.start_date.strftime('%b %d, %Y') if emp.start_date else '—' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent tickets (HR view) -->
+  {% if current_user.is_hr and tickets_by %}
+  <div class="card">
+    <div class="px-5 py-4 border-b border-slate-100">
+      <h2 class="text-sm font-semibold text-slate-900">Recent Requests</h2>
+    </div>
+    <div class="divide-y divide-slate-50">
+      {% for ticket in tickets_by %}
+      <a href="{{ url_for('ticket_detail', ticket_id=ticket.id) }}" class="flex items-center justify-between gap-4 px-5 py-3 hover:bg-slate-50 transition-colors">
+        <div>
+          <span class="text-xs font-mono text-slate-400">{{ ticket.ticket_number }}</span>
+          <p class="text-sm font-medium text-slate-800">{{ ticket.title }}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="badge status-{{ ticket.status }}">{{ ticket.status.replace('_',' ').title() }}</span>
+          <span class="text-xs text-slate-400">{{ ticket.created_at.strftime('%b %d') }}</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

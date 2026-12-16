@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}New Article – JOCO HR Hub{% endblock %}
+{% block header_left %}
+<div class="flex items-center gap-2 text-sm text-slate-500">
+  <a href="{{ url_for('knowledge') }}" class="hover:text-slate-700">Knowledge Base</a>
+  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5l7 7-7 7"/></svg>
+  <span class="text-slate-900 font-medium">New Article</span>
+</div>
+{% endblock %}
+{% block content %}
+<div class="p-6 max-w-3xl">
+  <div class="card p-6">
+    <form method="POST" class="space-y-5">
+      <div>
+        <label class="label">Article Title</label>
+        <input type="text" name="title" required placeholder="e.g. PTO & Leave Policy" class="input text-lg">
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="label">Category</label>
+          <input type="text" name="category" placeholder="Benefits & Leave" class="input" list="cats">
+          <datalist id="cats">
+            <option value="Benefits & Leave"><option value="Workplace"><option value="People & Development">
+            <option value="Finance & Operations"><option value="IT & Operations">
+          </datalist>
+        </div>
+        <div>
+          <label class="label">Publish</label>
+          <select name="publish" class="select">
+            <option value="true">Published (visible to all)</option>
+            <option value="false">Draft (HR only)</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="label">Content <span class="text-slate-400 font-normal">(Markdown supported: ## heading, **bold**, - list, 1. ordered)</span></label>
+        <textarea name="content" rows="16" class="textarea font-mono text-xs leading-relaxed"
+          placeholder="## Overview&#10;&#10;Write the article content here..."></textarea>
+      </div>
+      <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+        <a href="{{ url_for('knowledge') }}" class="btn-secondary">Cancel</a>
+        <button type="submit" class="btn-primary">Publish Article</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

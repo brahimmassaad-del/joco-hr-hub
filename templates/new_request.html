@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}New Request – JOCO HR Hub{% endblock %}
+{% block header_left %}
+<div class="flex items-center gap-2 text-sm text-slate-500">
+  <a href="{{ url_for('my_requests') }}" class="hover:text-slate-700">My Requests</a>
+  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5l7 7-7 7"/></svg>
+  <span class="text-slate-900 font-medium">New Request</span>
+</div>
+{% endblock %}
+{% block content %}
+<div class="p-6 max-w-2xl">
+  <div class="card p-6">
+    <h2 class="text-base font-semibold text-slate-900 mb-1">Submit HR Request</h2>
+    <p class="text-sm text-slate-500 mb-6">Fill in the details below and our HR team will respond promptly.</p>
+
+    <form method="POST" class="space-y-5">
+      <div>
+        <label class="label">Request Type</label>
+        <select name="ticket_type" class="select" required>
+          <option value="">Select type…</option>
+          <option value="pto">PTO / Vacation</option>
+          <option value="leave">Leave of Absence</option>
+          <option value="equipment">Equipment Request</option>
+          <option value="payroll">Payroll Issue</option>
+          <option value="benefits">Benefits</option>
+          <option value="general">General HR Question</option>
+          <option value="onboarding">Onboarding</option>
+          <option value="offboarding">Offboarding</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="label">Subject</label>
+        <input type="text" name="title" required placeholder="Brief summary of your request"
+          class="input" maxlength="200">
+      </div>
+
+      <div>
+        <label class="label">Description</label>
+        <textarea name="description" rows="5" class="textarea"
+          placeholder="Provide as much detail as possible so HR can assist you quickly…"></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="label">Priority</label>
+          <select name="priority" class="select">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+            <option value="urgent">Urgent</option>
+          </select>
+        </div>
+        <div>
+          <label class="label">Due Date <span class="text-slate-400 font-normal">(optional)</span></label>
+          <input type="date" name="due_date" class="input">
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+        <a href="{{ url_for('my_requests') }}" class="btn-secondary">Cancel</a>
+        <button type="submit" class="btn-primary">Submit Request</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

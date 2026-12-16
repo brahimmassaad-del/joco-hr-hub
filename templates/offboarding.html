@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Offboarding – JOCO HR Hub{% endblock %}
+{% block header_left %}
+<div>
+  <h1 class="text-base font-semibold text-slate-900">Offboarding</h1>
+  <p class="text-xs text-slate-400">Manage employee offboarding processes</p>
+</div>
+{% endblock %}
+{% block content %}
+<div class="p-6 space-y-5">
+  <div class="flex items-center justify-between">
+    <p class="text-sm text-slate-500">{{ plans|length }} plan{{ 's' if plans|length != 1 }}</p>
+    {% if current_user.is_hr %}
+    <a href="{{ url_for('new_offboarding') }}" class="btn-primary">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      Start Offboarding
+    </a>
+    {% endif %}
+  </div>
+
+  {% if plans %}
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for plan in plans %}
+    <a href="{{ url_for('offboarding_detail', plan_id=plan.id) }}"
+      class="card p-5 hover:shadow-md hover:border-orange-200 transition-all group">
+      <div class="flex items-start gap-3 mb-4">
+        <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center text-orange-700 text-sm font-bold flex-shrink-0">
+          {{ plan.employee.initials }}
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-semibold text-slate-900 truncate">{{ plan.employee.name }}</p>
+          <p class="text-xs text-slate-500 truncate capitalize">{{ plan.reason or 'Resignation' }}</p>
+        </div>
+        <span class="badge {% if plan.status == 'completed' %}bg-green-50 text-green-700{% else %}bg-orange-50 text-orange-700{% endif %}">
+          {{ plan.status.title() }}
+        </span>
+      </div>
+      <div class="mb-3">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs text-slate-500">Progress</span>
+          <span class="text-xs font-medium text-slate-700">{{ plan.progress }}%</span>
+        </div>
+        <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full rounded-full {% if plan.progress == 100 %}bg-green-500{% else %}bg-orange-500{% endif %}" style="width: {{ plan.progress }}%"></div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between text-xs text-slate-400">
+        <span>Last day: {{ plan.last_date.strftime('%b %d, %Y') if plan.last_date else 'TBD' }}</span>
+        <span>{{ plan.tasks.count() }} tasks</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card py-16 text-center">
+    <p class="text-sm font-medium text-slate-700">No offboarding plans</p>
+    {% if current_user.is_hr %}
+    <a href="{{ url_for('new_offboarding') }}" class="btn-primary mt-4 inline-flex">Start Offboarding</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

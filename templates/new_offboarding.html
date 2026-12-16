@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}New Offboarding Plan – JOCO HR Hub{% endblock %}
+{% block header_left %}
+<div class="flex items-center gap-2 text-sm text-slate-500">
+  <a href="{{ url_for('offboarding') }}" class="hover:text-slate-700">Offboarding</a>
+  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5l7 7-7 7"/></svg>
+  <span class="text-slate-900 font-medium">New Plan</span>
+</div>
+{% endblock %}
+{% block content %}
+<div class="p-6 max-w-xl">
+  <div class="card p-6">
+    <h2 class="text-base font-semibold text-slate-900 mb-1">Create Offboarding Plan</h2>
+    <p class="text-sm text-slate-500 mb-6">A standard offboarding checklist will be created automatically.</p>
+    <form method="POST" class="space-y-5">
+      <div>
+        <label class="label">Employee</label>
+        <select name="employee_id" required class="select">
+          <option value="">Select employee…</option>
+          {% for emp in employees %}
+          <option value="{{ emp.id }}">{{ emp.name }} – {{ emp.department or emp.role }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="label">Reason</label>
+        <select name="reason" class="select">
+          <option value="resignation">Resignation</option>
+          <option value="termination">Termination</option>
+          <option value="retirement">Retirement</option>
+          <option value="contract_end">Contract End</option>
+        </select>
+      </div>
+      <div>
+        <label class="label">Last Day</label>
+        <input type="date" name="last_date" class="input">
+      </div>
+      <div>
+        <label class="label">Notes <span class="text-slate-400 font-normal">(optional)</span></label>
+        <textarea name="notes" rows="3" class="textarea" placeholder="Transition details, special circumstances…"></textarea>
+      </div>
+      <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+        <a href="{{ url_for('offboarding') }}" class="btn-secondary">Cancel</a>
+        <button type="submit" class="btn-primary">Create Plan</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

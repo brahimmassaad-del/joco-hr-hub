@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}My Requests – JOCO HR Hub{% endblock %}
+{% block header_left %}
+<div class="flex items-center gap-4">
+  <div>
+    <h1 class="text-base font-semibold text-slate-900">My Requests</h1>
+    <p class="text-xs text-slate-400">Track all your submitted HR requests</p>
+  </div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="p-6 space-y-5">
+
+  <!-- Filters + Action -->
+  <div class="flex items-center justify-between gap-4">
+    <div class="flex items-center gap-2">
+      {% for s, label in [('','All'), ('open','Open'), ('in_progress','In Progress'), ('pending_approval','Pending'), ('approved','Approved'), ('resolved','Resolved')] %}
+      <a href="{{ url_for('my_requests', status=s) }}"
+        class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors
+          {{ 'bg-joco-600 text-white' if status_filter == s else 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
+        {{ label }}
+      </a>
+      {% endfor %}
+    </div>
+    <a href="{{ url_for('new_request') }}" class="btn-primary">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      New Request
+    </a>
+  </div>
+
+  <!-- Ticket list -->
+  <div class="card overflow-hidden">
+    {% if tickets %}
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-slate-100">
+          <th class="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Ticket</th>
+          <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden md:table-cell">Type</th>
+          <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
+          <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden lg:table-cell">Priority</th>
+          <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden lg:table-cell">Submitted</th>
+          <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden md:table-cell">Assigned To</th>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-50">
+        {% for ticket in tickets %}
+        <tr class="hover:bg-slate-50/60 transition-colors group">
+          <td class="px-5 py-3.5">
+            <div>
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="text-xs font-mono text-slate-400">{{ ticket.ticket_number }}</span>
+              </div>
+              <p class="text-sm font-medium text-slate-800">{{ ticket.title }}</p>
+            </div>
+          </td>
+          <td class="px-4 py-3.5 hidden md:table-cell">
+            <span class="text-xs text-slate-500 capitalize">{{ (ticket.ticket_type or 'general').replace('_',' ') }}</span>
+          </td>
+          <td class="px-4 py-3.5">
+            <span class="badge status-{{ ticket.status }}">{{ ticket.status.replace('_',' ').title() }}</span>
+          </td>
+          <td class="px-4 py-3.5 hidden lg:table-cell">
+            <span class="badge priority-{{ ticket.priority }}">{{ ticket.priority.title() }}</span>
+          </td>
+          <td class="px-4 py-3.5 hidden lg:table-cell text-xs text-slate-500">{{ ticket.created_at.strftime('%b %d, %Y') }}</td>
+          <td class="px-4 py-3.5 hidden md:table-cell text-xs text-slate-500">
+            {{ ticket.assignee.name if ticket.assignee else '—' }}
+          </td>
+          <td class="px-4 py-3.5">
+            <a href="{{ url_for('ticket_detail', ticket_id=ticket.id) }}" class="text-joco-600 hover:text-joco-800 text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">View →</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="py-16 text-center">
+      <div class="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      </div>
+      <p class="text-sm font-medium text-slate-700">No requests found</p>
+      <p class="text-xs text-slate-400 mt-1">Submit a new request to get started</p>
+      <a href="{{ url_for('new_request') }}" class="btn-primary mt-4 inline-flex">New Request</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

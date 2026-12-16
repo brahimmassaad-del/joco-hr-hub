@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Edit Article – JOCO HR Hub{% endblock %}
+{% block header_left %}
+<div class="flex items-center gap-2 text-sm text-slate-500">
+  <a href="{{ url_for('knowledge') }}" class="hover:text-slate-700">Knowledge Base</a>
+  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5l7 7-7 7"/></svg>
+  <span class="text-slate-900 font-medium">Edit Article</span>
+</div>
+{% endblock %}
+{% block content %}
+<div class="p-6 max-w-3xl">
+  <div class="card p-6">
+    <form method="POST" class="space-y-5">
+      <div>
+        <label class="label">Title</label>
+        <input type="text" name="title" required value="{{ article.title }}" class="input text-lg">
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="label">Category</label>
+          <input type="text" name="category" value="{{ article.category or '' }}" class="input">
+        </div>
+        <div>
+          <label class="label">Status</label>
+          <select name="publish" class="select">
+            <option value="true" {{ 'selected' if article.is_published }}>Published</option>
+            <option value="false" {{ 'selected' if not article.is_published }}>Draft</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="label">Content</label>
+        <textarea name="content" rows="16" class="textarea font-mono text-xs leading-relaxed">{{ article.content }}</textarea>
+      </div>
+      <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+        <a href="{{ url_for('knowledge_detail', article_id=article.id) }}" class="btn-secondary">Cancel</a>
+        <button type="submit" class="btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

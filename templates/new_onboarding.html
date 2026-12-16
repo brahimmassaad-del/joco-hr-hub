@@ -1,0 +1,764 @@
+{% extends "base.html" %}
+{% block title %}New Onboarding Plan – JOCO HR Hub{% endblock %}
+
+{% block header_left %}
+<div class="flex items-center gap-2 text-sm text-slate-500">
+  <a href="{{ url_for('onboarding') }}" class="hover:text-slate-700 transition-colors">Onboarding</a>
+  <svg class="w-4 h-4 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+  </svg>
+  <span class="text-slate-900 font-semibold">New Plan</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-full bg-slate-50/60 py-8 px-4 sm:px-6">
+<div class="max-w-[850px] mx-auto">
+
+  <!-- Page heading -->
+  <div class="mb-6">
+    <h1 class="text-xl font-bold text-slate-900">Create Onboarding Plan</h1>
+    <p class="text-sm text-slate-500 mt-1">Set up a structured onboarding experience for your new team member.</p>
+  </div>
+
+  <!-- Duplicate warning (shown via JS) -->
+  <div id="duplicate-banner" class="hidden mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
+    <div class="flex gap-3">
+      <svg class="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+      </svg>
+      <div class="flex-1">
+        <p class="text-sm font-semibold text-amber-800">Active onboarding plan already exists</p>
+        <p class="text-xs text-amber-700 mt-0.5" id="duplicate-msg">This employee already has an active onboarding plan.</p>
+        <label class="flex items-center gap-2 mt-2 cursor-pointer">
+          <input type="checkbox" id="override-checkbox" class="rounded border-amber-400 text-orange-500 focus:ring-orange-500">
+          <span class="text-xs font-medium text-amber-800">Override — create an additional onboarding plan anyway</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <form id="main-form" method="POST" novalidate>
+    <input type="hidden" name="tasks_json" id="tasks-json-input" value="[]">
+    <input type="hidden" name="is_draft" id="is-draft-input" value="false">
+    <input type="hidden" name="override_duplicate" id="override-input" value="false">
+
+    <!-- ── SECTION 1: Employee ──────────────────────────────────────── -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm mb-5 overflow-hidden">
+      <div class="flex items-center gap-3 px-6 py-4 border-b border-slate-100">
+        <div class="w-7 h-7 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-xs font-bold flex-shrink-0">1</div>
+        <div>
+          <h2 class="text-sm font-semibold text-slate-900">Select Employee</h2>
+          <p class="text-xs text-slate-400">Search for the team member being onboarded</p>
+        </div>
+      </div>
+
+      <div class="px-6 py-5">
+        <!-- Hidden field holds the actual ID -->
+        <input type="hidden" name="employee_id" id="employee-id-input">
+
+        <!-- Search input -->
+        <div class="relative" id="search-wrapper">
+          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
+            <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+          <input type="text" id="emp-search" autocomplete="off" spellcheck="false"
+            placeholder="Search by name, job title or department…"
+            class="block w-full pl-10 pr-10 py-2.5 text-sm border border-slate-200 rounded-xl
+                   bg-white text-slate-900 placeholder-slate-400
+                   focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none
+                   transition-colors">
+          <!-- Clear button -->
+          <button type="button" id="emp-clear" onclick="clearEmployee()"
+            class="hidden absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-600">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+
+          <!-- Dropdown list -->
+          <div id="emp-dropdown"
+            class="hidden absolute z-50 left-0 right-0 top-full mt-1.5 bg-white rounded-xl
+                   border border-slate-200 shadow-xl overflow-hidden">
+            <div id="emp-list" class="max-h-56 overflow-y-auto divide-y divide-slate-50 py-1"></div>
+            <div id="emp-empty" class="hidden px-4 py-5 text-center text-sm text-slate-400">
+              No employees matched your search
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected employee card -->
+        <div id="emp-card" class="hidden mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div class="flex items-start gap-4">
+            <div id="emp-avatar"
+              class="w-11 h-11 bg-orange-100 rounded-xl flex items-center justify-center
+                     text-orange-700 font-bold text-sm flex-shrink-0">
+              ??
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p id="emp-name" class="text-sm font-semibold text-slate-900">—</p>
+                  <p id="emp-title" class="text-xs text-slate-500 mt-0.5">—</p>
+                </div>
+                <button type="button" onclick="clearEmployee()"
+                  class="text-xs text-slate-400 hover:text-slate-600 transition-colors whitespace-nowrap flex-shrink-0">
+                  Change
+                </button>
+              </div>
+              <div class="mt-3 grid grid-cols-3 gap-3">
+                <div>
+                  <p class="text-xs text-slate-400 mb-0.5">Department</p>
+                  <p id="emp-dept" class="text-xs font-medium text-slate-700">—</p>
+                </div>
+                <div>
+                  <p class="text-xs text-slate-400 mb-0.5">Location</p>
+                  <p id="emp-loc" class="text-xs font-medium text-slate-700">—</p>
+                </div>
+                <div>
+                  <p class="text-xs text-slate-400 mb-0.5">Manager</p>
+                  <p id="emp-mgr" class="text-xs font-medium text-slate-700">—</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p id="emp-error" class="hidden mt-2 text-xs text-red-600 font-medium">
+          Please select an employee to continue.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── SECTION 2: Plan Details ──────────────────────────────────── -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm mb-5 overflow-hidden">
+      <div class="flex items-center gap-3 px-6 py-4 border-b border-slate-100">
+        <div class="w-7 h-7 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-xs font-bold flex-shrink-0">2</div>
+        <div>
+          <h2 class="text-sm font-semibold text-slate-900">Plan Details</h2>
+          <p class="text-xs text-slate-400">Set the start date and choose an onboarding template</p>
+        </div>
+      </div>
+
+      <div class="px-6 py-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+
+        <!-- Start Date -->
+        <div>
+          <label for="start-date" class="block text-sm font-medium text-slate-700 mb-1.5">
+            Start Date <span class="text-red-500">*</span>
+          </label>
+          <input type="date" id="start-date" name="start_date"
+            min="{{ now().date().isoformat() }}"
+            class="block w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl
+                   text-slate-900 bg-white
+                   focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none
+                   transition-colors"
+            onchange="onStartDateChange()">
+          <p id="date-error" class="hidden mt-1.5 text-xs text-red-600 font-medium">
+            Please select a valid start date.
+          </p>
+          <p class="mt-1.5 text-xs text-slate-400">Task due dates will be calculated from this date.</p>
+        </div>
+
+        <!-- Template -->
+        <div>
+          <label for="template-select" class="block text-sm font-medium text-slate-700 mb-1.5">
+            Onboarding Template <span class="text-red-500">*</span>
+          </label>
+          <!-- Custom template selector -->
+          <div class="relative" id="template-wrapper">
+            <button type="button" id="template-btn" onclick="toggleTemplateDropdown()"
+              class="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-sm
+                     border border-slate-200 rounded-xl bg-white text-left
+                     focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none
+                     transition-colors hover:bg-slate-50">
+              <span id="template-btn-label" class="text-slate-400">Select template…</span>
+              <svg class="w-4 h-4 text-slate-400 flex-shrink-0 transition-transform" id="template-chevron"
+                   fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+            <input type="hidden" name="template_id" id="template-id-input">
+
+            <div id="template-dropdown"
+              class="hidden absolute z-50 left-0 right-0 top-full mt-1.5 bg-white rounded-xl
+                     border border-slate-200 shadow-xl overflow-hidden py-1">
+              {% for tmpl in templates %}
+              <button type="button"
+                onclick="selectTemplate({{ tmpl.id }}, '{{ tmpl.name|e }}', '{{ tmpl.type|e }}', '{{ tmpl.description|e }}')"
+                class="template-option w-full flex items-start gap-3 px-4 py-3 hover:bg-orange-50
+                       transition-colors text-left group"
+                data-id="{{ tmpl.id }}">
+                <div class="mt-0.5 flex-shrink-0">
+                  {% if tmpl.type == 'standard' %}
+                  <div class="w-7 h-7 rounded-lg bg-blue-100 flex items-center justify-center">
+                    <svg class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                  </div>
+                  {% elif tmpl.type == 'corporate' %}
+                  <div class="w-7 h-7 rounded-lg bg-purple-100 flex items-center justify-center">
+                    <svg class="w-3.5 h-3.5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                  </div>
+                  {% elif tmpl.type == 'operations' %}
+                  <div class="w-7 h-7 rounded-lg bg-teal-100 flex items-center justify-center">
+                    <svg class="w-3.5 h-3.5 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                  </div>
+                  {% else %}
+                  <div class="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center">
+                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                  </div>
+                  {% endif %}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-medium text-slate-800">{{ tmpl.name }}</span>
+                    <span class="text-xs text-slate-400 capitalize">· {{ tmpl.task_count }} tasks</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5 line-clamp-2 leading-relaxed">{{ tmpl.description }}</p>
+                </div>
+              </button>
+              {% endfor %}
+            </div>
+          </div>
+          <p id="template-error" class="hidden mt-1.5 text-xs text-red-600 font-medium">
+            Please select an onboarding template.
+          </p>
+        </div>
+
+        <!-- Template description badge (shown after selection) -->
+        <div id="template-desc-row" class="hidden md:col-span-2">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 flex items-start gap-3">
+            <div id="template-desc-icon" class="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"></div>
+            <div>
+              <p id="template-desc-name" class="text-sm font-semibold text-slate-800"></p>
+              <p id="template-desc-text" class="text-xs text-slate-500 mt-0.5 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── SECTION 3: Task Preview ──────────────────────────────────── -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm mb-5 overflow-hidden" id="tasks-section">
+      <div class="flex items-center justify-between gap-3 px-6 py-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-7 h-7 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-xs font-bold flex-shrink-0">3</div>
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">
+              Onboarding Tasks
+              <span id="task-count-badge"
+                class="ml-1.5 text-xs font-medium bg-slate-100 text-slate-500 rounded-full px-2 py-0.5">0</span>
+            </h2>
+            <p class="text-xs text-slate-400">Review, edit and reorder tasks before creating the plan</p>
+          </div>
+        </div>
+        <button type="button" onclick="addTask()"
+          class="inline-flex items-center gap-1.5 text-xs font-medium text-orange-600
+                 hover:text-orange-700 border border-orange-200 hover:border-orange-300
+                 hover:bg-orange-50 rounded-lg px-3 py-1.5 transition-all">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          </svg>
+          Add Task
+        </button>
+      </div>
+
+      <!-- Column headers -->
+      <div id="tasks-header"
+        class="hidden grid grid-cols-[20px_1fr_120px_90px_80px_32px] gap-3 items-center
+               px-5 py-2.5 border-b border-slate-100 bg-slate-50/60">
+        <div></div>
+        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Task</div>
+        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Category</div>
+        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Due</div>
+        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Priority</div>
+        <div></div>
+      </div>
+
+      <!-- Task rows container -->
+      <div id="tasks-container" class="divide-y divide-slate-50/80"></div>
+
+      <!-- Empty state -->
+      <div id="tasks-empty" class="px-6 py-10 text-center">
+        <div class="w-11 h-11 bg-slate-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+          <svg class="w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+          </svg>
+        </div>
+        <p class="text-sm font-medium text-slate-600">No tasks yet</p>
+        <p class="text-xs text-slate-400 mt-1">Select a template above to load a pre-built task list,<br>or add tasks manually.</p>
+      </div>
+    </div>
+
+    <!-- ── SECTION 4: Special Instructions ────────────────────────── -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm mb-6 overflow-hidden">
+      <div class="flex items-center gap-3 px-6 py-4 border-b border-slate-100">
+        <div class="w-7 h-7 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-xs font-bold flex-shrink-0">4</div>
+        <div>
+          <h2 class="text-sm font-semibold text-slate-900">Special Instructions
+            <span class="ml-1 text-xs font-normal text-slate-400">(optional)</span>
+          </h2>
+          <p class="text-xs text-slate-400">Any context, notes or special arrangements for this onboarding</p>
+        </div>
+      </div>
+      <div class="px-6 py-5">
+        <textarea name="notes" id="notes-field" rows="3"
+          placeholder="e.g. Remote hire — ship equipment to home address. Manager is based in NY office. Special accommodation required…"
+          class="block w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl
+                 text-slate-900 placeholder-slate-400 bg-white resize-none
+                 focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none
+                 transition-colors leading-relaxed"></textarea>
+      </div>
+    </div>
+
+    <!-- ── Footer actions ──────────────────────────────────────────── -->
+    <div class="flex items-center justify-between gap-4 py-4">
+      <a href="{{ url_for('onboarding') }}"
+        class="text-sm font-medium text-slate-500 hover:text-slate-700 transition-colors">
+        Cancel
+      </a>
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="submitForm(true)"
+          class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium
+                 border border-slate-200 text-slate-700 rounded-xl bg-white
+                 hover:bg-slate-50 hover:border-slate-300 transition-all">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+          </svg>
+          Save as Draft
+        </button>
+        <button type="button" onclick="submitForm(false)"
+          class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold
+                 bg-orange-500 hover:bg-orange-600 text-white rounded-xl shadow-sm
+                 hover:shadow-md transition-all active:scale-[0.98]">
+          Create Plan
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+  </form>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ─── Employee data (server-rendered) ─────────────────────────────────────────
+const ALL_EMPLOYEES = {{ employees_json | safe }};
+
+// ─── Category config ─────────────────────────────────────────────────────────
+const CATEGORIES = {
+  hr_docs:   { label: 'HR Docs',   color: 'bg-purple-100 text-purple-700' },
+  it_setup:  { label: 'IT Setup',  color: 'bg-blue-100 text-blue-700' },
+  intro:     { label: 'Intro',     color: 'bg-orange-100 text-orange-700' },
+  training:  { label: 'Training',  color: 'bg-green-100 text-green-700' },
+  equipment: { label: 'Equipment', color: 'bg-amber-100 text-amber-700' },
+  access:    { label: 'Access',    color: 'bg-teal-100 text-teal-700' },
+  general:   { label: 'General',   color: 'bg-slate-100 text-slate-600' },
+};
+
+const PRIORITIES = {
+  low:    { label: 'Low',    color: 'bg-slate-100 text-slate-500' },
+  medium: { label: 'Medium', color: 'bg-blue-50 text-blue-600' },
+  high:   { label: 'High',   color: 'bg-red-50 text-red-600' },
+};
+
+// ─── State ────────────────────────────────────────────────────────────────────
+let selectedEmpId = null;
+let tasks = [];           // { id, task_name, category, day_offset, priority }
+let taskSeq = 0;          // unique key for each task row
+let startDate = null;
+
+// ─── Employee Search ──────────────────────────────────────────────────────────
+const empSearch    = document.getElementById('emp-search');
+const empDropdown  = document.getElementById('emp-dropdown');
+const empList      = document.getElementById('emp-list');
+const empEmpty     = document.getElementById('emp-empty');
+const empCard      = document.getElementById('emp-card');
+const empClear     = document.getElementById('emp-clear');
+const empIdInput   = document.getElementById('employee-id-input');
+
+empSearch.addEventListener('input', () => {
+  const q = empSearch.value.trim().toLowerCase();
+  if (q.length < 1) { hideDropdown(); return; }
+  renderEmployeeList(q);
+  showDropdown();
+});
+empSearch.addEventListener('focus', () => {
+  if (empSearch.value.trim().length >= 1) showDropdown();
+});
+document.addEventListener('click', e => {
+  if (!document.getElementById('search-wrapper').contains(e.target)) hideDropdown();
+});
+
+function renderEmployeeList(q) {
+  const matches = ALL_EMPLOYEES.filter(e =>
+    e.name.toLowerCase().includes(q) ||
+    (e.job_title || '').toLowerCase().includes(q) ||
+    (e.department || '').toLowerCase().includes(q)
+  );
+  empEmpty.classList.toggle('hidden', matches.length > 0);
+  empList.innerHTML = matches.slice(0, 8).map(e => `
+    <button type="button" onclick="selectEmployee(${e.id})"
+      class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-orange-50 transition-colors text-left group">
+      <div class="w-8 h-8 rounded-lg bg-orange-100 text-orange-700 font-bold text-xs
+                  flex items-center justify-center flex-shrink-0">
+        ${e.initials}
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-medium text-slate-900 truncate">${e.name}</p>
+        <p class="text-xs text-slate-400 truncate">
+          ${e.job_title || ''}${e.job_title && e.department ? ' · ' : ''}${e.department || ''}
+          ${e.location ? ' — ' + e.location : ''}
+        </p>
+      </div>
+    </button>
+  `).join('');
+}
+
+function showDropdown() { empDropdown.classList.remove('hidden'); }
+function hideDropdown() { empDropdown.classList.add('hidden'); }
+
+function selectEmployee(id) {
+  hideDropdown();
+  fetch(`/api/employees/${id}`)
+    .then(r => r.json())
+    .then(data => {
+      selectedEmpId = data.id;
+      empIdInput.value = data.id;
+      empSearch.value = data.name;
+      empClear.classList.remove('hidden');
+      document.getElementById('emp-card').classList.remove('hidden');
+      document.getElementById('emp-avatar').textContent = data.initials;
+      document.getElementById('emp-name').textContent = data.name;
+      document.getElementById('emp-title').textContent =
+        [data.job_title, data.department].filter(Boolean).join(' · ') || '—';
+      document.getElementById('emp-dept').textContent = data.department || '—';
+      document.getElementById('emp-loc').textContent  = data.location  || '—';
+      document.getElementById('emp-mgr').textContent  = data.manager_name || '—';
+      document.getElementById('emp-error').classList.add('hidden');
+      checkDuplicate(data.id);
+    });
+}
+
+function clearEmployee() {
+  selectedEmpId = null;
+  empIdInput.value = '';
+  empSearch.value = '';
+  empClear.classList.add('hidden');
+  empCard.classList.add('hidden');
+  document.getElementById('duplicate-banner').classList.add('hidden');
+}
+
+function checkDuplicate(empId) {
+  fetch('/api/onboarding/check-duplicate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ employee_id: empId }),
+  })
+  .then(r => r.json())
+  .then(data => {
+    const banner = document.getElementById('duplicate-banner');
+    if (data.has_duplicate) {
+      document.getElementById('duplicate-msg').textContent =
+        `This employee already has an active onboarding plan (Plan #${data.plan_id}). ` +
+        `Creating another plan is unusual — please confirm below.`;
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+  });
+}
+
+document.getElementById('override-checkbox').addEventListener('change', function() {
+  document.getElementById('override-input').value = this.checked ? 'true' : 'false';
+});
+
+// ─── Template Selector ────────────────────────────────────────────────────────
+const templateDropdown = document.getElementById('template-dropdown');
+
+function toggleTemplateDropdown() {
+  const open = !templateDropdown.classList.contains('hidden');
+  templateDropdown.classList.toggle('hidden', open);
+  document.getElementById('template-chevron').style.transform = open ? '' : 'rotate(180deg)';
+}
+document.addEventListener('click', e => {
+  if (!document.getElementById('template-wrapper').contains(e.target)) {
+    templateDropdown.classList.add('hidden');
+    document.getElementById('template-chevron').style.transform = '';
+  }
+});
+
+function selectTemplate(id, name, type, desc) {
+  document.getElementById('template-id-input').value = id;
+  document.getElementById('template-btn-label').textContent = name;
+  document.getElementById('template-btn-label').classList.remove('text-slate-400');
+  document.getElementById('template-btn-label').classList.add('text-slate-900');
+  templateDropdown.classList.add('hidden');
+  document.getElementById('template-chevron').style.transform = '';
+  document.getElementById('template-error').classList.add('hidden');
+
+  // Show description row
+  const iconColors = { standard:'bg-blue-100 text-blue-600', corporate:'bg-purple-100 text-purple-600',
+    operations:'bg-teal-100 text-teal-600', custom:'bg-slate-100 text-slate-500' };
+  const descRow = document.getElementById('template-desc-row');
+  document.getElementById('template-desc-name').textContent = name;
+  document.getElementById('template-desc-text').textContent = desc;
+  document.getElementById('template-desc-icon').className =
+    `w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 ${iconColors[type] || 'bg-slate-100 text-slate-500'}`;
+  document.getElementById('template-desc-icon').innerHTML =
+    `<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>`;
+  descRow.classList.remove('hidden');
+
+  // Load tasks from API
+  fetch(`/api/onboarding/templates/${id}/tasks`)
+    .then(r => r.json())
+    .then(data => {
+      tasks = data.tasks.map(t => ({
+        _key: ++taskSeq,
+        task_name: t.task_name,
+        category: t.category,
+        day_offset: t.day_offset,
+        priority: t.priority,
+      }));
+      renderTasks();
+    });
+}
+
+// ─── Start Date ───────────────────────────────────────────────────────────────
+function onStartDateChange() {
+  const val = document.getElementById('start-date').value;
+  startDate = val ? new Date(val + 'T00:00:00') : null;
+  document.getElementById('date-error').classList.toggle('hidden', !!val);
+  renderTasks(); // recalculate due dates
+}
+
+// ─── Task rendering ───────────────────────────────────────────────────────────
+function formatDueDate(day_offset) {
+  if (!startDate) {
+    if (day_offset < 0) return `${Math.abs(day_offset)}d before`;
+    if (day_offset === 0) return 'Start day';
+    return `Day +${day_offset}`;
+  }
+  const d = new Date(startDate);
+  d.setDate(d.getDate() + day_offset);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function formatOffset(day_offset) {
+  if (day_offset < 0) return `Day ${day_offset}`;
+  if (day_offset === 0) return 'Day 0';
+  return `Day +${day_offset}`;
+}
+
+function renderTasks() {
+  const container  = document.getElementById('tasks-container');
+  const empty      = document.getElementById('tasks-empty');
+  const header     = document.getElementById('tasks-header');
+  const countBadge = document.getElementById('task-count-badge');
+
+  countBadge.textContent = tasks.length;
+  header.classList.toggle('hidden', tasks.length === 0);
+  empty.classList.toggle('hidden', tasks.length > 0);
+  container.innerHTML = '';
+
+  tasks.forEach((task, idx) => {
+    const catInfo  = CATEGORIES[task.category] || CATEGORIES.general;
+    const priInfo  = PRIORITIES[task.priority] || PRIORITIES.medium;
+    const dueLabel = formatDueDate(task.day_offset);
+
+    const row = document.createElement('div');
+    row.className = 'task-row group grid grid-cols-[20px_1fr_120px_90px_80px_32px] gap-3 items-center px-5 py-3 hover:bg-orange-50/30 transition-colors';
+    row.dataset.idx = idx;
+    row.setAttribute('draggable', 'true');
+
+    row.innerHTML = `
+      <!-- Drag handle -->
+      <div class="drag-handle flex items-center justify-center cursor-grab text-slate-300 hover:text-slate-500 transition-colors"
+           title="Drag to reorder">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M7 2a2 2 0 110 4 2 2 0 010-4zm6 0a2 2 0 110 4 2 2 0 010-4zM7 8a2 2 0 110 4 2 2 0 010-4zm6 0a2 2 0 110 4 2 2 0 010-4zM7 14a2 2 0 110 4 2 2 0 010-4zm6 0a2 2 0 110 4 2 2 0 010-4z"/>
+        </svg>
+      </div>
+
+      <!-- Task name -->
+      <input type="text" value="${escHtml(task.task_name)}"
+        class="task-name-input text-sm text-slate-800 font-medium bg-transparent border-0
+               focus:bg-white focus:border focus:border-orange-300 focus:ring-1 focus:ring-orange-200
+               rounded-lg px-2 py-1 outline-none w-full transition-all placeholder-slate-400"
+        placeholder="Task name…"
+        onchange="updateTask(${idx}, 'task_name', this.value)">
+
+      <!-- Category -->
+      <select class="text-xs rounded-lg border-0 bg-transparent py-1 px-2
+                     focus:bg-white focus:border focus:border-orange-300 outline-none
+                     cursor-pointer text-slate-600 transition-all w-full"
+        onchange="updateTask(${idx}, 'category', this.value)">
+        ${Object.entries(CATEGORIES).map(([k, v]) =>
+          `<option value="${k}" ${task.category === k ? 'selected' : ''}>${v.label}</option>`
+        ).join('')}
+      </select>
+
+      <!-- Due date (day offset) -->
+      <div class="flex items-center gap-1">
+        <button type="button" onclick="adjustOffset(${idx}, -1)"
+          class="w-5 h-5 flex items-center justify-center rounded text-slate-400
+                 hover:bg-slate-200 hover:text-slate-700 transition-colors flex-shrink-0 text-xs font-bold">−</button>
+        <span class="text-xs text-slate-600 font-medium text-center w-full whitespace-nowrap"
+              id="due-${task._key}">${dueLabel}</span>
+        <button type="button" onclick="adjustOffset(${idx}, 1)"
+          class="w-5 h-5 flex items-center justify-center rounded text-slate-400
+                 hover:bg-slate-200 hover:text-slate-700 transition-colors flex-shrink-0 text-xs font-bold">+</button>
+      </div>
+
+      <!-- Priority -->
+      <select class="text-xs rounded-lg border-0 bg-transparent py-1 px-2
+                     focus:bg-white focus:border focus:border-orange-300 outline-none
+                     cursor-pointer transition-all w-full"
+        onchange="updateTask(${idx}, 'priority', this.value)">
+        ${Object.entries(PRIORITIES).map(([k, v]) =>
+          `<option value="${k}" ${task.priority === k ? 'selected' : ''}>${v.label}</option>`
+        ).join('')}
+      </select>
+
+      <!-- Delete -->
+      <button type="button" onclick="removeTask(${idx})"
+        class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-300
+               hover:bg-red-50 hover:text-red-500 opacity-0 group-hover:opacity-100
+               transition-all flex-shrink-0">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    `;
+
+    // Drag & drop events
+    row.addEventListener('dragstart', onDragStart);
+    row.addEventListener('dragover',  onDragOver);
+    row.addEventListener('drop',      onDrop);
+    row.addEventListener('dragend',   onDragEnd);
+
+    container.appendChild(row);
+  });
+}
+
+// ─── Task manipulation ────────────────────────────────────────────────────────
+function addTask() {
+  tasks.push({ _key: ++taskSeq, task_name: '', category: 'general', day_offset: 0, priority: 'medium' });
+  renderTasks();
+  // Focus the new task's name input
+  const inputs = document.querySelectorAll('.task-name-input');
+  if (inputs.length) inputs[inputs.length - 1].focus();
+}
+
+function removeTask(idx) {
+  tasks.splice(idx, 1);
+  renderTasks();
+}
+
+function updateTask(idx, field, value) {
+  tasks[idx][field] = field === 'day_offset' ? parseInt(value) || 0 : value;
+  if (field === 'day_offset') renderTasks();
+}
+
+function adjustOffset(idx, delta) {
+  tasks[idx].day_offset = (tasks[idx].day_offset || 0) + delta;
+  renderTasks();
+}
+
+// ─── Drag & drop reorder ──────────────────────────────────────────────────────
+let dragSrcIdx = null;
+
+function onDragStart(e) {
+  dragSrcIdx = parseInt(this.dataset.idx);
+  this.classList.add('opacity-50');
+  e.dataTransfer.effectAllowed = 'move';
+}
+function onDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  document.querySelectorAll('.task-row').forEach(r => r.classList.remove('border-t-2', 'border-orange-400'));
+  this.classList.add('border-t-2', 'border-orange-400');
+}
+function onDrop(e) {
+  e.preventDefault();
+  const targetIdx = parseInt(this.dataset.idx);
+  if (dragSrcIdx !== null && dragSrcIdx !== targetIdx) {
+    const moved = tasks.splice(dragSrcIdx, 1)[0];
+    tasks.splice(targetIdx, 0, moved);
+    renderTasks();
+  }
+}
+function onDragEnd() {
+  document.querySelectorAll('.task-row').forEach(r => {
+    r.classList.remove('opacity-50', 'border-t-2', 'border-orange-400');
+  });
+  dragSrcIdx = null;
+}
+
+// ─── Form submission ──────────────────────────────────────────────────────────
+function submitForm(isDraft) {
+  let valid = true;
+
+  // Validate employee
+  if (!selectedEmpId) {
+    document.getElementById('emp-error').classList.remove('hidden');
+    document.getElementById('emp-search').focus();
+    valid = false;
+  }
+
+  // Validate date
+  const dateVal = document.getElementById('start-date').value;
+  if (!dateVal) {
+    document.getElementById('date-error').classList.remove('hidden');
+    if (valid) document.getElementById('start-date').focus();
+    valid = false;
+  }
+
+  // Validate template
+  const templateId = document.getElementById('template-id-input').value;
+  if (!templateId) {
+    document.getElementById('template-error').classList.remove('hidden');
+    valid = false;
+  }
+
+  if (!valid) {
+    // Scroll to first error
+    const firstError = document.querySelector('[id$="-error"]:not(.hidden)');
+    if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  // Collect tasks from DOM (capture latest edits)
+  const rows = document.querySelectorAll('.task-row');
+  const finalTasks = Array.from(rows).map((row, i) => {
+    const nameInput = row.querySelector('.task-name-input');
+    const catSelect = row.querySelectorAll('select')[0];
+    const priSelect = row.querySelectorAll('select')[1];
+    return {
+      task_name: nameInput ? nameInput.value.trim() : (tasks[i] ? tasks[i].task_name : ''),
+      category:  catSelect ? catSelect.value : 'general',
+      priority:  priSelect ? priSelect.value : 'medium',
+      day_offset: tasks[i] ? tasks[i].day_offset : 0,
+    };
+  }).filter(t => t.task_name);
+
+  document.getElementById('tasks-json-input').value = JSON.stringify(finalTasks);
+  document.getElementById('is-draft-input').value   = isDraft ? 'true' : 'false';
+  document.getElementById('main-form').submit();
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+</script>
+{% endblock %}

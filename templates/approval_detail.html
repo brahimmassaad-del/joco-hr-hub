@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Approval Review – JOCO HR Hub{% endblock %}
+{% block header_left %}
+<div class="flex items-center gap-2 text-sm text-slate-500">
+  <a href="{{ url_for('approvals') }}" class="hover:text-slate-700">Approvals</a>
+  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5l7 7-7 7"/></svg>
+  <span class="text-slate-900 font-medium">{{ ticket.ticket_number }}</span>
+</div>
+{% endblock %}
+{% block content %}
+<div class="p-6 max-w-3xl">
+  <div class="card p-6 mb-5">
+    <div class="flex items-start justify-between gap-4 mb-4">
+      <div>
+        <h1 class="text-lg font-semibold text-slate-900 mb-2">{{ ticket.title }}</h1>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="badge status-{{ ticket.status }}">{{ ticket.status.replace('_',' ').title() }}</span>
+          <span class="badge priority-{{ ticket.priority }}">{{ ticket.priority.title() }} Priority</span>
+          <span class="badge bg-slate-100 text-slate-600 capitalize">{{ (ticket.ticket_type or 'general').replace('_',' ') }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 text-sm">
+      <div>
+        <p class="text-xs text-slate-400 mb-0.5">Requester</p>
+        <p class="font-medium text-slate-800">{{ ticket.requester.name }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-slate-400 mb-0.5">Department</p>
+        <p class="font-medium text-slate-800">{{ ticket.requester.department or '—' }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-slate-400 mb-0.5">Submitted</p>
+        <p class="font-medium text-slate-800">{{ ticket.created_at.strftime('%b %d, %Y') }}</p>
+      </div>
+      {% if ticket.due_date %}
+      <div>
+        <p class="text-xs text-slate-400 mb-0.5">Due Date</p>
+        <p class="font-medium text-slate-800">{{ ticket.due_date.strftime('%b %d, %Y') }}</p>
+      </div>
+      {% endif %}
+    </div>
+    <div class="p-4 bg-slate-50 rounded-lg text-sm text-slate-600 leading-relaxed">
+      {{ ticket.description or 'No description provided.' }}
+    </div>
+  </div>
+
+  {% if comments %}
+  <div class="card mb-5">
+    <div class="px-5 py-3 border-b border-slate-100">
+      <h3 class="text-sm font-semibold text-slate-900">HR Notes</h3>
+    </div>
+    <div class="divide-y divide-slate-50">
+      {% for c in comments %}
+      <div class="px-5 py-3 flex items-start gap-3">
+        <div class="w-7 h-7 bg-joco-100 rounded-full flex items-center justify-center text-joco-700 text-xs font-bold flex-shrink-0">{{ c.author.initials }}</div>
+        <div>
+          <div class="flex items-center gap-2 mb-0.5">
+            <span class="text-xs font-medium text-slate-800">{{ c.author.name }}</span>
+            <span class="text-xs text-slate-400">{{ c.created_at.strftime('%b %d') }}</span>
+          </div>
+          <p class="text-sm text-slate-600">{{ c.content }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if approval and approval.status == 'pending' %}
+  <div class="card p-6">
+    <h3 class="text-sm font-semibold text-slate-900 mb-4">Your Decision</h3>
+    <form method="POST">
+      <div class="mb-4">
+        <label class="label">Comments <span class="text-slate-400 font-normal">(optional)</span></label>
+        <textarea name="comment" rows="3" class="textarea" placeholder="Add context for your decision…"></textarea>
+      </div>
+      <div class="flex items-center gap-3">
+        <button type="submit" name="decision" value="approved"
+          class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Approve
+        </button>
+        <button type="submit" name="decision" value="rejected"
+          class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          Reject
+        </button>
+      </div>
+    </form>
+  </div>
+  {% elif approval %}
+  <div class="card p-5 {% if approval.status == 'approved' %}border-green-200 bg-green-50{% else %}border-red-200 bg-red-50{% endif %}">
+    <div class="flex items-center gap-3">
+      <svg class="w-5 h-5 {% if approval.status == 'approved' %}text-green-600{% else %}text-red-600{% endif %}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        {% if approval.status == 'approved' %}<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        {% else %}<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>{% endif %}
+      </svg>
+      <div>
+        <p class="text-sm font-semibold {% if approval.status == 'approved' %}text-green-800{% else %}text-red-800{% endif %}">
+          Request {{ approval.status.title() }}
+        </p>
+        {% if approval.comment %}<p class="text-xs {% if approval.status == 'approved' %}text-green-700{% else %}text-red-700{% endif %} mt-0.5">"{{ approval.comment }}"</p>{% endif %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

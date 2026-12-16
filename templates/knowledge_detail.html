@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} – Knowledge Base{% endblock %}
+{% block header_left %}
+<div class="flex items-center gap-2 text-sm text-slate-500">
+  <a href="{{ url_for('knowledge') }}" class="hover:text-slate-700">Knowledge Base</a>
+  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5l7 7-7 7"/></svg>
+  <span class="text-slate-900 font-medium truncate max-w-48">{{ article.title }}</span>
+</div>
+{% endblock %}
+{% block content %}
+<div class="p-6 max-w-4xl">
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+
+    <!-- Article -->
+    <div class="lg:col-span-3">
+      <div class="card p-8">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="badge bg-joco-50 text-joco-700">{{ article.category or 'General' }}</span>
+          <span class="text-xs text-slate-400">{{ article.views }} views</span>
+        </div>
+        <h1 class="text-2xl font-bold text-slate-900 mb-4">{{ article.title }}</h1>
+        <div class="flex items-center gap-4 pb-5 mb-6 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 bg-joco-100 rounded-full flex items-center justify-center text-joco-700 text-xs font-bold">{{ article.author.initials }}</div>
+            <div>
+              <p class="text-xs font-medium text-slate-700">{{ article.author.name }}</p>
+              <p class="text-xs text-slate-400">Updated {{ article.updated_at.strftime('%b %d, %Y') }}</p>
+            </div>
+          </div>
+          {% if current_user.is_hr %}
+          <a href="{{ url_for('edit_article', article_id=article.id) }}" class="ml-auto btn-secondary text-xs py-1">Edit</a>
+          {% endif %}
+        </div>
+
+        <!-- Rendered markdown-like content -->
+        <div class="prose prose-sm max-w-none text-slate-700 leading-relaxed space-y-3" id="article-content">
+          {{ article.content }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="space-y-4">
+      {% if related %}
+      <div class="card p-5">
+        <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Related Articles</h3>
+        <div class="space-y-3">
+          {% for r in related %}
+          <a href="{{ url_for('knowledge_detail', article_id=r.id) }}" class="block group">
+            <p class="text-sm font-medium text-slate-700 group-hover:text-joco-700 transition-colors">{{ r.title }}</p>
+            <p class="text-xs text-slate-400 mt-0.5">{{ r.updated_at.strftime('%b %d') }}</p>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      <div class="card p-5">
+        <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Need More Help?</h3>
+        <p class="text-xs text-slate-500 mb-3">Can't find what you're looking for? Submit an HR request and we'll assist you.</p>
+        <a href="{{ url_for('new_request') }}" class="w-full btn-primary justify-center text-xs py-1.5">Submit a Request</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+// Convert basic markdown to HTML
+const content = document.getElementById('article-content');
+if (content) {
+  let html = content.textContent;
+  html = html
+    .replace(/^## (.+)$/gm, '<h2 class="text-base font-bold text-slate-900 mt-5 mb-2">$1</h2>')
+    .replace(/^### (.+)$/gm, '<h3 class="text-sm font-semibold text-slate-800 mt-4 mb-1.5">$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^- (.+)$/gm, '<li class="ml-4 list-disc text-sm">$1</li>')
+    .replace(/^(\d+)\. (.+)$/gm, '<li class="ml-4 list-decimal text-sm">$2</li>')
+    .replace(/`([^`]+)`/g, '<code class="bg-slate-100 text-slate-700 px-1 py-0.5 rounded text-xs font-mono">$1</code>')
+    .replace(/\n\n/g, '<br><br>');
+  content.innerHTML = html;
+}
+</script>
+{% endblock %}

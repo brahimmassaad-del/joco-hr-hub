@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}JOCO HR Hub{% endblock %}</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        joco: {
+          50:  '#f0faf4', 100: '#dcf5e6', 200: '#bbe9ce', 300: '#88d6ac',
+          400: '#50bc83', 500: '#2d9e62', 600: '#1e7f4d', 700: '#1a6640',
+          800: '#185236', 900: '#14432d',
+        },
+      },
+      fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+    }
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- type="text/tailwindcss" is required for @apply to work with the CDN -->
+<style type="text/tailwindcss">
+  body { font-family: 'Inter', system-ui, sans-serif; }
+
+  /* ── Sidebar width transition ───────────────────── */
+  #sidebar {
+    width: 256px;
+    transition: width 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  #sidebar.collapsed { width: 72px; }
+
+  /* Hide labels when collapsed */
+  #sidebar.collapsed .nav-text { display: none !important; }
+
+  /* Center icons when collapsed */
+  #sidebar.collapsed .sidebar-link {
+    justify-content: center !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* Rotate toggle chevron */
+  #sidebar-toggle {
+    transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  #sidebar.collapsed #sidebar-toggle { transform: rotate(180deg); }
+
+  /* ── Mobile: sidebar slides in from left ────────── */
+  @media (max-width: 1023px) {
+    #sidebar {
+      position: fixed !important;
+      top: 0; left: 0; height: 100% !important;
+      z-index: 50;
+      width: 256px !important;
+      transform: translateX(-100%);
+      transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+    #sidebar.mobile-open { transform: translateX(0) !important; }
+    /* Always show labels on mobile regardless of collapsed state */
+    #sidebar .nav-text { display: block !important; }
+    #sidebar.collapsed .sidebar-link {
+      justify-content: flex-start !important;
+      padding-left: 10px !important;
+      padding-right: 10px !important;
+    }
+    #sidebar.collapsed #sidebar-toggle { transform: none !important; }
+  }
+
+  /* ── Component classes ──────────────────────────── */
+  .sidebar-link {
+    @apply flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg text-[13.5px] font-medium
+           text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors duration-100 w-full;
+  }
+  .sidebar-link.active {
+    @apply bg-orange-50 text-orange-700 font-semibold;
+  }
+  .sidebar-link.active svg { color: #c2410c; }
+
+  .badge { @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium; }
+  .btn-primary {
+    @apply inline-flex items-center gap-2 px-4 py-2 bg-orange-500 text-white text-sm
+           font-medium rounded-lg hover:bg-orange-600 transition-colors;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 px-4 py-2 bg-white text-slate-700 text-sm
+           font-medium rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors;
+  }
+  .btn-danger {
+    @apply inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white text-sm
+           font-medium rounded-lg hover:bg-red-700 transition-colors;
+  }
+  .card   { @apply bg-white rounded-xl border border-slate-200 shadow-sm; }
+  .input  {
+    @apply block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900
+           placeholder-slate-400 focus:border-orange-400 focus:ring-1 focus:ring-orange-400 outline-none;
+  }
+  .label  { @apply block text-sm font-medium text-slate-700 mb-1; }
+  .select {
+    @apply block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900
+           focus:border-orange-400 focus:ring-1 focus:ring-orange-400 outline-none bg-white;
+  }
+  .textarea {
+    @apply block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900
+           placeholder-slate-400 focus:border-orange-400 focus:ring-1 focus:ring-orange-400
+           outline-none resize-none;
+  }
+  .status-open            { @apply bg-blue-50 text-blue-700; }
+  .status-in_progress     { @apply bg-amber-50 text-amber-700; }
+  .status-pending_approval{ @apply bg-purple-50 text-purple-700; }
+  .status-approved        { @apply bg-green-50 text-green-700; }
+  .status-rejected        { @apply bg-red-50 text-red-700; }
+  .status-resolved        { @apply bg-teal-50 text-teal-700; }
+  .status-closed          { @apply bg-slate-100 text-slate-600; }
+  .priority-low           { @apply bg-slate-100 text-slate-600; }
+  .priority-medium        { @apply bg-blue-50 text-blue-700; }
+  .priority-high          { @apply bg-orange-50 text-orange-700; }
+  .priority-urgent        { @apply bg-red-50 text-red-700; }
+
+  ::-webkit-scrollbar       { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+<!-- Mobile backdrop -->
+<div id="sidebar-backdrop"
+     class="hidden fixed inset-0 bg-black/30 z-40 lg:hidden"
+     onclick="closeMobileSidebar()"></div>
+
+{% if current_user.is_authenticated %}
+<div class="flex h-screen overflow-hidden">
+
+  <!-- ── Sidebar ──────────────────────────────────── -->
+  <aside id="sidebar" class="flex-shrink-0 bg-white border-r border-slate-200 flex flex-col overflow-hidden">
+
+    <!-- Brand header -->
+    <div class="flex items-center justify-between px-3 h-14 border-b border-slate-100 flex-shrink-0">
+      <a href="{{ url_for('overview') }}"
+         class="flex items-center gap-2.5 overflow-hidden min-w-0 flex-1 rounded-lg hover:opacity-80 transition-opacity">
+        <img src="{{ url_for('static', filename='joco-logo.png') }}" alt="JOCO"
+             class="w-9 h-9 rounded-xl object-cover flex-shrink-0">
+        <div class="nav-text min-w-0">
+          <div class="text-[13.5px] font-bold text-slate-900 leading-tight truncate">JOCO HR Hub</div>
+          <div class="text-[11px] text-slate-400 leading-tight truncate">People Operations</div>
+        </div>
+      </a>
+      <!-- Collapse toggle – desktop only -->
+      <button id="sidebar-toggle" onclick="toggleSidebar()" title="Toggle sidebar"
+              class="hidden lg:flex w-6 h-6 items-center justify-center rounded-md
+                     hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors flex-shrink-0 ml-1">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 px-2.5 py-3 space-y-0.5 overflow-y-auto">
+
+      <p class="nav-text px-2 text-[10.5px] font-semibold text-slate-400 uppercase tracking-wider pb-1 mb-0.5">Main</p>
+
+      <a href="{{ url_for('overview') }}" title="Overview"
+         class="sidebar-link {% if request.endpoint == 'overview' %}active{% endif %}">
+        <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 7h18M3 12h18M3 17h18"/>
+        </svg>
+        <span class="nav-text">Overview</span>
+      </a>
+
+      <a href="{{ url_for('my_requests') }}" title="My Requests"
+         class="sidebar-link {% if request.endpoint in ['my_requests','new_request'] %}active{% endif %}">
+        <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <span class="nav-text">My Requests</span>
+      </a>
+
+      {% if current_user.is_hr %}
+      <a href="{{ url_for('tickets') }}" title="Ticket Management"
+         class="sidebar-link {% if request.endpoint in ['tickets','ticket_detail'] %}active{% endif %}">
+        <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/>
+        </svg>
+        <span class="nav-text">Ticket Management</span>
+      </a>
+      {% endif %}
+
+      <div class="my-2.5 h-px bg-slate-100 mx-1"></div>
+      <p class="nav-text px-2 text-[10.5px] font-semibold text-slate-400 uppercase tracking-wider pb-1 mb-0.5">People</p>
+
+      <a href="{{ url_for('employees') }}" title="Employee Directory"
+         class="sidebar-link {% if request.endpoint in ['employees','employee_detail','new_employee','edit_employee'] %}active{% endif %}">
+        <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span class="nav-text">Employee Directory</span>
+      </a>
+
+      <a href="{{ url_for('onboarding') }}" title="Onboarding"
+         class="sidebar-link {% if 'onboarding' in request.endpoint %}active{% endif %}">
+        <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+        </svg>
+        <span class="nav-text">Onboarding</span>
+      </a>
+
+      <a href="{{ url_for('offboarding') }}" title="Offboarding"
+         class="sidebar-link {% if 'offboarding' in request.endpoint %}active{% endif %}">
+        <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+        <span class="nav-text">Offboarding</span>
+      </a>
+
+      <div class="my-2.5 h-px bg-slate-100 mx-1"></div>
+      <p class="nav-text px-2 text-[10.5px] font-semibold text-slate-400 uppercase tracking-wider pb-1 mb-0.5">Workflow</p>
+
+      <a href="{{ url_for('approvals') }}" title="Approvals"
+         class="sidebar-link {% if 'approval' in request.endpoint %}active{% endif %}">
+        <!-- Icon wrapper — the red dot stays visible even when collapsed -->
+        <span class="relative flex-shrink-0">
+          <svg class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          {% if pending_approvals_badge > 0 %}
+          <span class="absolute -top-1 -right-1 w-[7px] h-[7px] bg-red-500 rounded-full ring-1 ring-white"></span>
+          {% endif %}
+        </span>
+        <span class="nav-text flex-1">Approvals</span>
+        {% if pending_approvals_badge > 0 %}
+        <span class="nav-text ml-auto text-[11px] bg-red-500 text-white rounded-full px-1.5 py-0.5 font-semibold leading-none">{{ pending_approvals_badge }}</span>
+        {% endif %}
+      </a>
+
+      <a href="{{ url_for('knowledge') }}" title="Knowledge Base"
+         class="sidebar-link {% if 'knowledge' in request.endpoint %}active{% endif %}">
+        <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        </svg>
+        <span class="nav-text">Knowledge Base</span>
+      </a>
+
+      {% if current_user.is_hr %}
+      <a href="{{ url_for('reports') }}" title="Reports"
+         class="sidebar-link {% if request.endpoint == 'reports' %}active{% endif %}">
+        <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span class="nav-text">Reports</span>
+      </a>
+      {% endif %}
+
+    </nav>
+
+    <!-- User footer -->
+    <div class="p-2.5 border-t border-slate-100 flex-shrink-0">
+      <a href="{{ url_for('profile') }}" title="{{ current_user.name }}"
+         class="flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-slate-50 transition-colors group">
+        <div class="w-7 h-7 bg-joco-100 rounded-full flex items-center justify-center text-joco-700 text-xs font-bold flex-shrink-0">
+          {{ current_user.initials }}
+        </div>
+        <div class="nav-text flex-1 min-w-0">
+          <div class="text-[13px] font-semibold text-slate-900 truncate leading-tight">{{ current_user.name }}</div>
+          <div class="text-[11px] text-slate-400 capitalize truncate leading-tight">{{ current_user.role.replace('_',' ') }}</div>
+        </div>
+        <svg class="nav-text w-3.5 h-3.5 text-slate-300 group-hover:text-slate-500 transition-colors flex-shrink-0"
+             fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+      </a>
+    </div>
+
+  </aside>
+  <!-- ── /Sidebar ─────────────────────────────────── -->
+
+  <!-- Main content -->
+  <div class="flex-1 flex flex-col overflow-hidden min-w-0">
+
+    <!-- Top header -->
+    <header class="bg-white border-b border-slate-200 h-14 flex items-center flex-shrink-0 px-5 gap-3">
+
+      <!-- Mobile hamburger (hidden on desktop) -->
+      <button onclick="toggleMobileSidebar()"
+              class="lg:hidden w-8 h-8 flex items-center justify-center rounded-lg
+                     hover:bg-slate-100 text-slate-500 transition-colors flex-shrink-0">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+
+      <!-- Page title / breadcrumb -->
+      <div class="flex-1 min-w-0">
+        {% block header_left %}{% endblock %}
+      </div>
+
+      <!-- Right actions -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+
+        <!-- Notifications -->
+        <div class="relative" id="notif-container">
+          <button onclick="toggleNotifications()"
+                  class="relative w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors">
+            <svg class="w-5 h-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+            </svg>
+            {% set nc = unread_count() %}
+            {% if nc > 0 %}
+            <span class="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center font-semibold">{{ nc }}</span>
+            {% endif %}
+          </button>
+          <div id="notif-dropdown" class="hidden absolute right-0 top-11 w-80 card shadow-lg z-50">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+              <span class="text-sm font-semibold text-slate-900">Notifications</span>
+              <button onclick="markAllRead()" class="text-xs text-orange-500 hover:text-orange-600 font-medium transition-colors">Mark all read</button>
+            </div>
+            <div id="notif-list" class="max-h-80 overflow-y-auto divide-y divide-slate-50"></div>
+          </div>
+        </div>
+
+        <!-- New Request -->
+        <a href="{{ url_for('new_request') }}" class="btn-primary text-xs py-1.5 px-3">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+          </svg>
+          <span class="hidden sm:inline">New Request</span>
+        </a>
+
+        <!-- Sign out -->
+        <a href="{{ url_for('logout') }}" title="Sign out"
+           class="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-100
+                  transition-colors text-slate-400 hover:text-slate-600">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+        </a>
+
+      </div>
+    </header>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="px-5 pt-3 space-y-2 flex-shrink-0">
+      {% for category, message in messages %}
+      <div class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium
+        {% if category == 'success' %}bg-green-50 text-green-800 border border-green-200
+        {% elif category == 'error' %}bg-red-50 text-red-800 border border-red-200
+        {% else %}bg-blue-50 text-blue-800 border border-blue-200{% endif %}">
+        {% if category == 'success' %}
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        {% else %}
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        {% endif %}
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Page content -->
+    <main class="flex-1 overflow-y-auto">
+      {% block content %}{% endblock %}
+    </main>
+
+  </div>
+</div>
+
+{% else %}
+{% block auth_content %}{% endblock %}
+{% endif %}
+
+<script>
+// ── Sidebar collapse (desktop) ──────────────────────
+function toggleSidebar() {
+  const s = document.getElementById('sidebar');
+  s.classList.toggle('collapsed');
+  localStorage.setItem('joco-sb', s.classList.contains('collapsed') ? '1' : '0');
+}
+
+// Restore saved state on load (desktop only)
+(function () {
+  if (window.innerWidth >= 1024 && localStorage.getItem('joco-sb') === '1') {
+    const s = document.getElementById('sidebar');
+    if (s) s.classList.add('collapsed');
+  }
+})();
+
+// ── Mobile sidebar ──────────────────────────────────
+function toggleMobileSidebar() {
+  document.getElementById('sidebar').classList.toggle('mobile-open');
+  document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+}
+function closeMobileSidebar() {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('sidebar-backdrop').classList.add('hidden');
+}
+
+// ── Notifications dropdown ──────────────────────────
+function toggleNotifications() {
+  const d = document.getElementById('notif-dropdown');
+  if (d.classList.contains('hidden')) {
+    loadNotifications();
+    d.classList.remove('hidden');
+  } else {
+    d.classList.add('hidden');
+  }
+}
+
+function loadNotifications() {
+  fetch('/api/notifications')
+    .then(r => r.json())
+    .then(data => {
+      const list = document.getElementById('notif-list');
+      if (!data.length) {
+        list.innerHTML = '<div class="px-4 py-6 text-center text-sm text-slate-400">No notifications</div>';
+        return;
+      }
+      list.innerHTML = data.map(n => `
+        <a href="${n.link || '#'}"
+           class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 transition-colors ${n.is_read ? '' : 'bg-blue-50/40'}">
+          <div class="w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${n.is_read ? 'invisible' : 'bg-blue-500'}"></div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm text-slate-700">${n.message}</p>
+            <p class="text-xs text-slate-400 mt-0.5">${timeAgo(n.created_at)}</p>
+          </div>
+        </a>`).join('');
+    });
+}
+
+function markAllRead() {
+  fetch('/api/notifications/mark-read', { method: 'POST' })
+    .then(() => { loadNotifications(); location.reload(); });
+}
+
+function timeAgo(iso) {
+  const diff = Math.floor((Date.now() - new Date(iso)) / 1000);
+  if (diff < 60) return 'Just now';
+  if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+  return Math.floor(diff / 86400) + 'd ago';
+}
+
+document.addEventListener('click', function (e) {
+  const c = document.getElementById('notif-container');
+  if (c && !c.contains(e.target)) {
+    document.getElementById('notif-dropdown').classList.add('hidden');
+  }
+});
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

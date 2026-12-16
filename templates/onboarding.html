@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Onboarding – JOCO HR Hub{% endblock %}
+{% block header_left %}
+<div>
+  <h1 class="text-base font-semibold text-slate-900">Onboarding</h1>
+  <p class="text-xs text-slate-400">Track new employee onboarding plans</p>
+</div>
+{% endblock %}
+{% block content %}
+<div class="p-6 space-y-5">
+  <div class="flex items-center justify-between">
+    <p class="text-sm text-slate-500">{{ plans|length }} plan{{ 's' if plans|length != 1 }}</p>
+    {% if current_user.is_hr %}
+    <a href="{{ url_for('new_onboarding') }}" class="btn-primary">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      Start Onboarding
+    </a>
+    {% endif %}
+  </div>
+
+  {% if plans %}
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for plan in plans %}
+    <a href="{{ url_for('onboarding_detail', plan_id=plan.id) }}"
+      class="card p-5 hover:shadow-md hover:border-joco-200 transition-all group">
+      <div class="flex items-start gap-3 mb-4">
+        <div class="w-10 h-10 bg-teal-100 rounded-xl flex items-center justify-center text-teal-700 text-sm font-bold flex-shrink-0">
+          {{ plan.employee.initials }}
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-semibold text-slate-900 truncate">{{ plan.employee.name }}</p>
+          <p class="text-xs text-slate-500 truncate">{{ plan.employee.job_title or '—' }}</p>
+        </div>
+        <span class="badge {% if plan.status == 'completed' %}bg-green-50 text-green-700{% elif plan.status == 'active' %}bg-teal-50 text-teal-700{% else %}bg-slate-100 text-slate-600{% endif %}">
+          {{ plan.status.title() }}
+        </span>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="mb-3">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs text-slate-500">Progress</span>
+          <span class="text-xs font-medium text-slate-700">{{ plan.progress }}%</span>
+        </div>
+        <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full rounded-full transition-all {% if plan.progress == 100 %}bg-green-500{% else %}bg-teal-500{% endif %}"
+            style="width: {{ plan.progress }}%"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-400">
+        <span>Start: {{ plan.start_date.strftime('%b %d, %Y') if plan.start_date else '—' }}</span>
+        <span>{{ plan.tasks.count() }} tasks</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card py-16 text-center">
+    <div class="w-12 h-12 bg-teal-50 rounded-xl flex items-center justify-center mx-auto mb-3">
+      <svg class="w-6 h-6 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+    </div>
+    <p class="text-sm font-medium text-slate-700">No onboarding plans</p>
+    {% if current_user.is_hr %}
+    <a href="{{ url_for('new_onboarding') }}" class="btn-primary mt-4 inline-flex">Start First Onboarding</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

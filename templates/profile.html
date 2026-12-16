@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}My Profile – JOCO HR Hub{% endblock %}
+{% block header_left %}
+<h1 class="text-base font-semibold text-slate-900">My Profile</h1>
+{% endblock %}
+{% block content %}
+<div class="p-6 max-w-2xl space-y-5">
+
+  <!-- Profile card -->
+  <div class="card p-6">
+    <div class="flex items-start gap-5">
+      <div class="w-16 h-16 bg-joco-100 rounded-2xl flex items-center justify-center text-joco-700 text-xl font-bold flex-shrink-0">
+        {{ user.initials }}
+      </div>
+      <div>
+        <h1 class="text-lg font-bold text-slate-900">{{ user.name }}</h1>
+        <p class="text-sm text-slate-500">{{ user.job_title or '—' }}{% if user.department %} · {{ user.department }}{% endif %}</p>
+        <div class="flex items-center gap-2 mt-2">
+          <span class="badge bg-joco-50 text-joco-700 capitalize">{{ user.role.replace('_',' ').title() }}</span>
+          <span class="badge bg-green-50 text-green-700">Active</span>
+        </div>
+      </div>
+      <a href="{{ url_for('edit_employee', user_id=user.id) }}" class="ml-auto btn-secondary text-xs">Edit Profile</a>
+    </div>
+
+    <div class="mt-6 grid grid-cols-2 gap-4 pt-5 border-t border-slate-100">
+      <div>
+        <p class="text-xs text-slate-400 mb-0.5">Email</p>
+        <p class="text-sm font-medium text-slate-700">{{ user.email }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-slate-400 mb-0.5">Phone</p>
+        <p class="text-sm font-medium text-slate-700">{{ user.phone or '—' }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-slate-400 mb-0.5">Location</p>
+        <p class="text-sm font-medium text-slate-700">{{ user.location or '—' }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-slate-400 mb-0.5">Start Date</p>
+        <p class="text-sm font-medium text-slate-700">{{ user.start_date.strftime('%B %d, %Y') if user.start_date else '—' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Password -->
+  <div class="card p-6">
+    <h2 class="text-sm font-semibold text-slate-900 mb-4">Change Password</h2>
+    <form method="POST" action="{{ url_for('change_password') }}" class="space-y-4">
+      <div>
+        <label class="label">Current Password</label>
+        <input type="password" name="current_password" required class="input" placeholder="••••••••">
+      </div>
+      <div>
+        <label class="label">New Password</label>
+        <input type="password" name="new_password" required class="input" placeholder="••••••••" minlength="8">
+      </div>
+      <div class="flex justify-end">
+        <button type="submit" class="btn-primary text-xs">Update Password</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Quick links -->
+  <div class="card p-5">
+    <h2 class="text-sm font-semibold text-slate-900 mb-3">Quick Links</h2>
+    <div class="grid grid-cols-2 gap-3">
+      <a href="{{ url_for('my_requests') }}" class="flex items-center gap-2 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors text-xs font-medium text-slate-700">
+        <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        My Requests
+      </a>
+      <a href="{{ url_for('knowledge') }}" class="flex items-center gap-2 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors text-xs font-medium text-slate-700">
+        <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        Knowledge Base
+      </a>
+      <a href="{{ url_for('approvals') }}" class="flex items-center gap-2 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors text-xs font-medium text-slate-700">
+        <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Approvals
+      </a>
+      <a href="{{ url_for('logout') }}" class="flex items-center gap-2 p-3 rounded-lg bg-slate-50 hover:bg-red-50 hover:text-red-600 transition-colors text-xs font-medium text-slate-700">
+        <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Sign Out
+      </a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
