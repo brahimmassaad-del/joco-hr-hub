@@ -164,7 +164,7 @@ tailwind.config = {
       <div class="flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer">
         <div id="user-avatar" class="w-7 h-7 bg-joco-100 rounded-full flex items-center justify-center text-joco-700 text-xs font-bold flex-shrink-0">SC</div>
         <div class="nav-text flex-1 min-w-0">
-          <div id="user-name" class="text-[13px] font-semibold text-slate-900 truncate leading-tight">Sarah Chen</div>
+          <div id="user-name" class="text-[13px] font-semibold text-slate-900 truncate leading-tight">HR@joco.com</div>
           <div id="user-role" class="text-[11px] text-slate-400 capitalize truncate leading-tight">HR Admin</div>
         </div>
         <svg class="nav-text w-3.5 h-3.5 text-slate-300 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
@@ -260,7 +260,7 @@ tailwind.config = {
 <script>
 // ───── DATA ─────
 var EMPLOYEES = [
-  {id:1,name:'Sarah Chen',      email:'s.chen@joco.com',    dept:'People Operations', title:'HR Manager',        status:'active',    joined:'2022-03-15'},
+  {id:1,name:'HR@joco.com',      email:'hr@joco.com',         dept:'People Operations', title:'HR Manager',        status:'active',    joined:'2022-03-15'},
   {id:2,name:'James Wilson',    email:'j.wilson@joco.com',  dept:'Engineering',       title:'Software Engineer', status:'active',    joined:'2023-01-10'},
   {id:3,name:'Maria Garcia',    email:'m.garcia@joco.com',  dept:'Product',           title:'Product Designer',  status:'active',    joined:'2022-07-22'},
   {id:4,name:'David Kim',       email:'d.kim@joco.com',     dept:'Finance',           title:'Finance Analyst',   status:'active',    joined:'2021-11-05'},
@@ -282,7 +282,7 @@ var TICKETS = [
   {id:7, subject:'Health insurance query',                type:'Benefits',       priority:'medium', status:'in_progress',      employee:'Lisa Anderson', created:'5h ago'},
   {id:8, subject:'Remote work equipment setup',           type:'Equipment',      priority:'medium', status:'resolved',         employee:'Priya Patel',   created:'3d ago'},
   {id:9, subject:'Sick leave documentation',              type:'Leave Request',  priority:'high',   status:'resolved',         employee:'Michael Torres',created:'4d ago'},
-  {id:10,subject:'Salary advance request',                type:'Payroll',        priority:'high',   status:'pending_approval', employee:'Sarah Chen',    created:'1h ago'},
+  {id:10,subject:'Salary advance request',                type:'Payroll',        priority:'high',   status:'pending_approval', employee:'HR@joco.com',    created:'1h ago'},
   {id:11,subject:'Team building budget approval',         type:'Other',          priority:'medium', status:'open',             employee:'Emily Brown',   created:'30m ago'},
   {id:12,subject:'Office access card replacement',        type:'Access Request', priority:'low',    status:'resolved',         employee:'David Kim',     created:'5d ago'},
   {id:13,subject:'Conference attendance request',         type:'Training',       priority:'medium', status:'open',             employee:'James Wilson',  created:'2h ago'},
@@ -292,7 +292,7 @@ var TICKETS = [
 
 var APPROVALS = [
   {id:1,subject:'Annual leave request - January', employee:'James Wilson', type:'Leave Request', submitted:'2h ago', priority:'medium'},
-  {id:2,subject:'Salary advance request',         employee:'Sarah Chen',   type:'Payroll',       submitted:'1h ago', priority:'high'},
+  {id:2,subject:'Salary advance request',         employee:'HR@joco.com',   type:'Payroll',       submitted:'1h ago', priority:'high'},
   {id:3,subject:'Team building budget approval',  employee:'Emily Brown',  type:'Other',         submitted:'30m ago',priority:'medium'},
 ];
 
@@ -321,7 +321,7 @@ function doLogin(role) {
   if (role === 'employee') {
     currentUser = {name:'James Wilson', initials:'JW', role:'Employee', isHR:false};
   } else {
-    currentUser = {name:'Sarah Chen', initials:'SC', role:'HR Admin', isHR:true};
+    currentUser = {name:'HR@joco.com', initials:'HR', role:'HR Admin', isHR:true};
   }
   document.getElementById('screen-login').style.display = 'none';
   var app = document.getElementById('screen-app');
