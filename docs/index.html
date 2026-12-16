@@ -386,22 +386,36 @@ function avatar(name, big) {
 function h(str) { return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 // ───── VIEWS ─────
+var currentPeriod = '30 Days';
+function daysAgo(str) {
+  if (/m ago|h ago/.test(str)) return 0;
+  var m = str.match(/(\d+)d ago/); return m ? parseInt(m[1]) : 999;
+}
+function ticketsForPeriod(p) {
+  var max = p==='Today'?0 : p==='7 Days'?7 : 30;
+  return TICKETS.filter(function(t){ return daysAgo(t.created)<=max; });
+}
+function setOvPeriod(p) {
+  currentPeriod = p;
+  navigate('overview');
+}
 function renderOverview() {
-  var open = TICKETS.filter(function(t){return t.status==='open';}).length;
-  var inp  = TICKETS.filter(function(t){return t.status==='in_progress';}).length;
-  var res  = TICKETS.filter(function(t){return t.status==='resolved';}).length;
+  var tix  = ticketsForPeriod(currentPeriod);
+  var open = tix.filter(function(t){return t.status==='open';}).length;
+  var inp  = tix.filter(function(t){return t.status==='in_progress';}).length;
+  var res  = tix.filter(function(t){return t.status==='resolved';}).length;
   var cats = {};
-  TICKETS.forEach(function(t){ cats[t.type] = (cats[t.type]||0)+1; });
+  tix.forEach(function(t){ cats[t.type] = (cats[t.type]||0)+1; });
   var catList = Object.keys(cats).map(function(k){return {k:k,v:cats[k]};}).sort(function(a,b){return b.v-a.v;});
 
   var kpis = '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">'
-    + kpi('Total Requests',''+TICKETS.length,'+3 from last period','bg-blue-50','text-blue-600','M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z','tickets')
+    + kpi('Total Requests',''+tix.length,'+3 from last period','bg-blue-50','text-blue-600','M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z','tickets')
     + kpi('Open Tickets',''+(open+inp), inp+' in progress','bg-amber-50','text-amber-600','M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z','tickets')
     + kpi('Pending Approvals',''+APPROVALS.length,'Requires action','bg-purple-50','text-purple-600','M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z','approvals')
     + kpi('Resolved',''+res,'This period','bg-teal-50','text-teal-600','M5 13l4 4L19 7','')
     + '</div>';
 
-  var rows = TICKETS.slice(0,8).map(function(t) {
+  var rows = tix.slice(0,8).map(function(t) {
     return '<tr class="hover:bg-slate-50/50 transition-colors cursor-pointer">'
       +'<td class="px-5 py-3"><div class="text-sm font-medium text-slate-900 truncate max-w-[200px]">'+h(t.subject)+'</div></td>'
       +'<td class="px-3 py-3 hidden sm:table-cell"><span class="text-xs text-slate-500">'+h(t.type)+'</span></td>'
@@ -413,7 +427,7 @@ function renderOverview() {
   }).join('');
 
   var catBars = catList.map(function(c) {
-    var pct = Math.round((c.v/TICKETS.length)*100);
+    var pct = tix.length ? Math.round((c.v/tix.length)*100) : 0;
     return '<div><div class="flex items-center justify-between mb-1"><span class="text-xs text-slate-600">'+h(c.k)+'</span><span class="text-xs font-medium text-slate-900">'+c.v+' <span class="text-slate-400 font-normal">('+pct+'%)</span></span></div>'
       +'<div class="w-full bg-slate-100 rounded-full h-1.5"><div class="bg-orange-400 h-1.5 rounded-full" style="width:'+pct+'%"></div></div></div>';
   }).join('');
@@ -435,10 +449,11 @@ function renderOverview() {
       +'</div></div></div>';
   }
 
+  var periodLabel = currentPeriod==='Today'?'Today':'Last '+currentPeriod;
   return '<div class="p-5 space-y-5">'
-    +'<div class="flex items-center justify-between flex-wrap gap-3"><div><h2 class="text-base font-semibold text-slate-900">HR Operations Dashboard</h2><p class="text-xs text-slate-400 mt-0.5">Last 30 days &mdash; Dec 2026</p></div>'
+    +'<div class="flex items-center justify-between flex-wrap gap-3"><div><h2 class="text-base font-semibold text-slate-900">HR Operations Dashboard</h2><p class="text-xs text-slate-400 mt-0.5">'+periodLabel+' &mdash; Dec 2026</p></div>'
     +'<div class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-1 shadow-sm">'
-    +['Today','7 Days','30 Days','Month'].map(function(l,i){return '<button class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors '+(i===2?'bg-orange-500 text-white shadow-sm':'text-slate-600 hover:bg-slate-100')+'">'+l+'</button>';}).join('')
+    +['Today','7 Days','30 Days','Month'].map(function(l){return '<button onclick="setOvPeriod(\''+l+'\')" class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors '+(l===currentPeriod?'bg-orange-500 text-white shadow-sm':'text-slate-600 hover:bg-slate-100')+'">'+l+'</button>';}).join('')
     +'</div></div>'
     + kpis
     +'<div class="grid grid-cols-1 xl:grid-cols-3 gap-5">'
