@@ -57,11 +57,7 @@ tailwind.config = {
 <div id="screen-login" class="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center p-4">
   <div class="w-full max-w-sm">
     <div class="text-center mb-8">
-      <div class="inline-flex items-center justify-center w-14 h-14 bg-orange-500 rounded-2xl mb-4 shadow-lg">
-        <svg class="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-        </svg>
-      </div>
+      <img src="https://raw.githubusercontent.com/brahimmassaad-del/joco-hr-hub/main/static/joco-logo.png" alt="JOCO" class="w-20 h-20 rounded-2xl mb-4 shadow-lg object-cover">
       <h1 class="text-2xl font-bold text-white">JOCO HR Hub</h1>
       <p class="text-slate-400 text-sm mt-1">People Operations Platform</p>
     </div>
@@ -96,16 +92,12 @@ tailwind.config = {
 
   <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-black/30 z-40 lg:hidden" onclick="closeMobileSidebar()"></div>
 
-  <div class="flex h-full">
+  <div class="flex h-full w-full">
   <!-- ── Sidebar ── -->
   <aside id="sidebar" class="flex-shrink-0 bg-white border-r border-slate-200 flex flex-col overflow-hidden">
     <div class="flex items-center justify-between px-3 h-14 border-b border-slate-100 flex-shrink-0">
       <button onclick="navigate('overview')" class="flex items-center gap-2.5 overflow-hidden min-w-0 flex-1 rounded-lg hover:opacity-80 transition-opacity">
-        <div class="w-9 h-9 bg-orange-500 rounded-xl flex items-center justify-center flex-shrink-0">
-          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-          </svg>
-        </div>
+        <img src="https://raw.githubusercontent.com/brahimmassaad-del/joco-hr-hub/main/static/joco-logo.png" alt="JOCO" class="w-9 h-9 rounded-xl object-cover flex-shrink-0">
         <div class="nav-text min-w-0">
           <div class="text-[13.5px] font-bold text-slate-900 leading-tight truncate">JOCO HR Hub</div>
           <div class="text-[11px] text-slate-400 leading-tight truncate">People Operations</div>
